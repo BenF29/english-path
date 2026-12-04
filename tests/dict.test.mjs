@@ -88,3 +88,8 @@ test('containsPattern pide la estructura y algo propio además', () => {
   assert.ok(!containsPattern('I am from', 'I am from'));
   assert.ok(!containsPattern('She is from Chile', 'I am from'));
 });
+
+test('el hueco pegado a la puntuación sigue siendo hueco', () => {
+  const ts = tokenize('Yes, I ＿.');
+  assert.deepEqual(ts.map(t => [t.surface, !!t.blank, !!t.punct]), [['Yes', false, false], [',', false, true], ['I', false, false], ['＿', true, false], ['.', false, true]]);
+});

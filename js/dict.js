@@ -72,12 +72,11 @@ function wordToken(raw, pre) {
 export function tokenize(text) {
   const out = [];
   for (const [, pre, chunk] of String(text).matchAll(/(\s*)(\S+)/g)) {
-    if (chunk === BLANK) { out.push({ raw: chunk, pre, surface: chunk, blank: true }); continue; }
     if (isPunct(chunk)) { out.push({ raw: chunk, pre, surface: chunk, punct: true }); continue; }
     const lead = chunk.match(LEAD)?.[0] || '', trail = chunk.slice(lead.length).match(TRAIL)?.[0] || '';
-    const core = chunk.slice(lead.length, chunk.length - trail.length);
+    const core = chunk.slice(lead.length, chunk.length - trail.length), corePre = lead ? '' : pre;
     if (lead) out.push({ raw: lead, pre, surface: lead, punct: true });
-    out.push(wordToken(core, lead ? '' : pre));
+    out.push(core === BLANK ? { raw: core, pre: corePre, surface: core, blank: true } : wordToken(core, corePre));
     if (trail) out.push({ raw: trail, pre: '', surface: trail, punct: true });
   }
   return out;
