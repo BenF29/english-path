@@ -113,7 +113,8 @@ function preview(l) {
   const un = S.isUnlocked(l.id), d = S.lessonDone(l.id);
   const run = savedRun('lesson', l);
   const words = (l.words || []).map(lookup).filter(Boolean);
-  const m = modal(`<h2>${esc(l.title)}</h2><p class="hero-meta">Lección ${LESSON_INDEX[l.id] + 1} de «${esc(UNITS.find(u => u.id === l.unit).title)}»</p><p>${esc(l.goal || '')}</p>
+  const unit = UNITS.find(u => u.id === l.unit);
+  const m = modal(`<h2>${esc(l.title)}</h2><p class="hero-meta">Lección ${unit.lessons.findIndex(x => x.id === l.id) + 1} de «${esc(unit.title)}»</p><p>${esc(l.goal || '')}</p>
     ${l.grammar?.length ? `<h4>Gramática</h4><ul class="gram">${l.grammar.map(g => `<li>${rich(g)}</li>`).join('')}</ul>` : ''}
     ${words.length ? `<h4>${t('prev.words')} (${words.length})</h4><div class="chips">${words.map(e => `<span>${en(`${e.w}=${e.id}`)} <small>${esc(e.es)}</small></span>`).join('')}</div>` : ''}
     ${l.later?.length ? `<p class="muted small">Y ${l.later.length} palabras más que entran a tu repaso al terminar.</p>` : ''}
