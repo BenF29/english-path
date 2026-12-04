@@ -23,6 +23,7 @@ export const lookup = key => (key && (ENTRIES[key] || BY_W[key.toLowerCase()])) 
 
 export const BLANK = '＿';
 const LEAD = /^[("“¿¡]+/, TRAIL = /[.,!?;:"”)…]+$/;
+const NUM = /^[$£€]?\d[\d.,:]*%?$/;   // 7, 7:30, $5, 1,500, 20 %: se leen tal cual, sin entrada
 export const isPunct = s => /^[^\p{L}\p{N}＿]+$/u.test(s);
 
 // ───── Contracciones y formas regulares ─────
@@ -44,11 +45,21 @@ function splitContraction(word) {
 
 const REGULAR = [['ies', 'y'], ['es', ''], ['s', '']];
 const FORM_LABEL = { n: 'plural', v: '3.ª persona (he, she, it)' };
+// -ing, -ed, -er, -est: la base tal cual, con la e muda (making), sin la consonante doblada (stopped) o con y (studied)
+const SUFFIXES = [['ing', 'v', 'forma -ing'], ['ed', 'v', 'pasado'], ['est', 'adj', 'superlativo'], ['er', 'adj', 'comparativo']];
+const stems = b => [b, b + 'e', b.at(-1) === b.at(-2) && b.slice(0, -1), b.endsWith('i') && b.slice(0, -1) + 'y'].filter(Boolean);
 function regularForm(word) {
+  const w = word.toLowerCase();
   for (const [end, add] of REGULAR) {
-    if (!word.toLowerCase().endsWith(end)) continue;
-    const e = lookup(word.slice(0, -end.length) + add);
+    if (!w.endsWith(end)) continue;
+    const e = lookup(w.slice(0, -end.length) + add);
     if (e && FORM_LABEL[e.pos]) return { entry: e, label: FORM_LABEL[e.pos] };
+  }
+  for (const [end, pos, label] of SUFFIXES) {
+    const b = w.slice(0, -end.length);
+    if (!w.endsWith(end) || b.length < 2) continue;
+    const e = stems(b).map(lookup).find(x => x?.pos === pos);
+    if (e) return { entry: e, label };
   }
   return null;
 }
@@ -88,7 +99,8 @@ function chunkTokens(pre, chunk) {
   const { lead, core, trail } = splitPunct(chunk), corePre = lead ? '' : pre;
   return [
     ...(lead ? [{ raw: lead, pre, surface: lead, punct: true }] : []),
-    core === BLANK ? { raw: core, pre: corePre, surface: core, blank: true } : wordToken(core, corePre),
+    core === BLANK ? { raw: core, pre: corePre, surface: core, blank: true }
+      : NUM.test(core) ? { raw: core, pre: corePre, surface: core, num: true, entry: null } : wordToken(core, corePre),
     ...(trail ? [{ raw: trail, pre: '', surface: trail, punct: true }] : []),
   ];
 }

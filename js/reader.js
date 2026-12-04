@@ -18,7 +18,7 @@ export const allReadings = () => READINGS;
 export function coverage(r) {
   let total = 0, ok = 0; const unknown = new Map();
   for (const [j] of r.paras.flat()) for (const t of tokenize(j)) {
-    if (t.punct) continue;
+    if (t.punct || t.num) continue;
     total++;
     const es = tokEntries(t);
     if (!es.length) continue;

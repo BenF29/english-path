@@ -36,7 +36,7 @@ function checkToken(ctx, where, t, known, contrOk) {
   return es.filter(e => e.pos !== 'name' && !known.has(e.id)).map(e => [t.surface, e]);
 }
 const checkText = (ctx, where, text, known, contrOk) =>
-  tokenize(text).filter(t => !t.punct && !t.blank).flatMap(t => checkToken(ctx, where, t, known, contrOk));
+  tokenize(text).filter(t => !t.punct && !t.blank && !t.num).flatMap(t => checkToken(ctx, where, t, known, contrOk));
 
 const inRange = s => (Number.isInteger(s.a) && s.a >= 0 && s.a < (s.opts || []).length) || `${s.t}: respuesta ${s.a} fuera de las opciones`;
 const SHAPE = {

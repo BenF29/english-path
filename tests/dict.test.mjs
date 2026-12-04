@@ -149,3 +149,20 @@ test('answerDiff: la palabra que falta al principio, el empate y los límites de
   assert.equal(answerDiff('Hello you are Ana or Tom', 'Hello, I am Ana and Tom.'), null);
   assert.equal(answerDiff('Hello I am Ana I am', 'Hello, I am Ana and I am a student.').tips.length, 3);
 });
+
+test('los números y las horas son tokens conocidos sin entrada', () => {
+  for (const n of ['7', '7:30', '$5', '1,500', '20%']) {
+    const [t] = tokenize(n);
+    assert.ok(t.num, n);
+  }
+  assert.ok(!tokenize('a7')[0].num);
+});
+
+test('comparativo y superlativo regulares de un adjetivo conocido', () => {
+  const [a, b, c] = tokenize('happier saddest busiest');
+  assert.equal(a.entry?.id, 'happy'); assert.equal(a.label, 'comparativo');
+  assert.equal(b.entry?.id, 'sad'); assert.equal(b.label, 'superlativo');
+  assert.equal(c.entry?.id, 'busy');
+  assert.equal(tokenize('finer')[0].entry?.id, 'fine');
+});
+
