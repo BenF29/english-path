@@ -53,34 +53,48 @@ function regularForm(word) {
   return null;
 }
 
+// palabra[=lema][:etiqueta] → partes (los _ de la etiqueta son espacios)
+function annotations(raw) {
+  const [main, label = ''] = raw.split(/:(.*)/s);
+  const [surface, lemma = ''] = main.split(/=(.*)/s);
+  return { surface, lemma, label: label.replace(/_/g, ' ') };
+}
+
+// Entrada de una palabra que no está tal cual en el diccionario: contracción, posesivo o forma regular
+function formOf(word) {
+  const parts = splitContraction(word);
+  if (parts) return { parts: parts.map(lookup), label: `contracción de ${parts.map(p => lookup(p)?.w || p).join(' ')}` };
+  if (word.toLowerCase().endsWith("'s")) return { entry: lookup(word.slice(0, -2)), label: 'posesivo' };
+  return regularForm(word) || { entry: null };
+}
+
 function wordToken(raw, pre) {
-  let rest = raw, label = '', lemma = '';
-  const ci = rest.indexOf(':');
-  if (ci > 0) { label = rest.slice(ci + 1).replace(/_/g, ' '); rest = rest.slice(0, ci); }
-  const ei = rest.indexOf('=');
-  if (ei > 0) { lemma = rest.slice(ei + 1); rest = rest.slice(0, ei); }
-  const tok = { raw, pre, surface: rest, lemma, label, entry: lookup(lemma || rest) };
-  if (tok.entry) return tok;
-  const parts = splitContraction(rest);
-  if (parts) return { ...tok, parts: parts.map(lookup), label: label || `contracción de ${parts.map(p => lookup(p)?.w || p).join(' ')}` };
-  if (rest.toLowerCase().endsWith("'s")) return { ...tok, entry: lookup(rest.slice(0, -2)), label: label || 'posesivo' };
-  const reg = regularForm(rest);
-  return reg ? { ...tok, entry: reg.entry, label: label || reg.label } : tok;
+  const { surface, lemma, label } = annotations(raw);
+  const entry = lookup(lemma || surface);
+  if (entry) return { raw, pre, surface, lemma, label, entry };
+  const form = formOf(surface);
+  return { raw, pre, surface, lemma, entry: null, ...form, label: label || form.label || '' };
+}
+
+function splitPunct(chunk) {
+  const lead = chunk.match(LEAD)?.[0] || '';
+  const trail = chunk.slice(lead.length).match(TRAIL)?.[0] || '';
+  return { lead, core: chunk.slice(lead.length, chunk.length - trail.length), trail };
+}
+
+// Un trozo sin espacios → sus tokens: puntuación de apertura, la palabra (o el hueco) y la de cierre
+function chunkTokens(pre, chunk) {
+  if (isPunct(chunk)) return [{ raw: chunk, pre, surface: chunk, punct: true }];
+  const { lead, core, trail } = splitPunct(chunk), corePre = lead ? '' : pre;
+  return [
+    ...(lead ? [{ raw: lead, pre, surface: lead, punct: true }] : []),
+    core === BLANK ? { raw: core, pre: corePre, surface: core, blank: true } : wordToken(core, corePre),
+    ...(trail ? [{ raw: trail, pre: '', surface: trail, punct: true }] : []),
+  ];
 }
 
 // Texto → tokens. Cada token lleva en `pre` el espacio que lo precede, para mostrarlo tal cual.
-export function tokenize(text) {
-  const out = [];
-  for (const [, pre, chunk] of String(text).matchAll(/(\s*)(\S+)/g)) {
-    if (isPunct(chunk)) { out.push({ raw: chunk, pre, surface: chunk, punct: true }); continue; }
-    const lead = chunk.match(LEAD)?.[0] || '', trail = chunk.slice(lead.length).match(TRAIL)?.[0] || '';
-    const core = chunk.slice(lead.length, chunk.length - trail.length), corePre = lead ? '' : pre;
-    if (lead) out.push({ raw: lead, pre, surface: lead, punct: true });
-    out.push(core === BLANK ? { raw: core, pre: corePre, surface: core, blank: true } : wordToken(core, corePre));
-    if (trail) out.push({ raw: trail, pre: '', surface: trail, punct: true });
-  }
-  return out;
-}
+export const tokenize = text => [...String(text).matchAll(/(\s*)(\S+)/g)].flatMap(([, pre, chunk]) => chunkTokens(pre, chunk));
 
 // Entradas del diccionario de un token (una contracción tiene dos)
 export const tokEntries = t => (t.entry ? [t.entry] : (t.parts || []).filter(Boolean));
@@ -96,7 +110,7 @@ export const MALE = new Set(['Tom', 'Diego', 'Sam', 'Mr. Brown']);
 export const voiceOf = who => MALE.has(who) ? 'm' : 'f';
 // Las palabras sueltas usan siempre la voz principal; las oraciones se reparten entre las dos
 // (escuchar a varios hablantes entrena mejor el oído). Cada lectura tiene un solo narrador.
-const parity = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 0) & 1 ? 'm' : 'f';
+const parity = s => [...s].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 2 ? 'm' : 'f';
 export const autoVoice = say => /\s/.test(say.trim()) ? parity(say) : 'f';
 export const readingVoice = id => parity(id);
 
@@ -123,8 +137,8 @@ export function containsPattern(input, pats) {
 }
 
 const levWords = (a, b) => {
-  const m = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
-  for (let j = 1; j <= b.length; j++) m[0][j] = j;
+  // la fila y la columna 0 valen i + j; el resto se sobrescribe abajo
+  const m = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => i + j));
   for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
     m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
   return m;
@@ -133,30 +147,46 @@ const charDist = (a, b) => levWords([...a], [...b])[a.length][b.length];
 const subTip = (a, b) => charDist(a, b) <= 2 && b.length >= 4
   ? `Revisa la ortografía: «${a}» debería ser «${b}».` : `«${a}» debería ser «${b}».`;
 
-// Lo que escribió el alumno, con las palabras que no calzaron marcadas, y qué falló.
-// null si la respuesta es correcta o está demasiado lejos para que el detalle ayude.
-export function answerDiff(input, texts) {
-  // se muestra lo escrito (con sus mayúsculas) salvo en las contracciones, que se comparan expandidas
-  const shown = normWords(input, true).flatMap((w, k) => {
-    const orig = String(input).replace(/[^\p{L}\p{N}'’\s-]/gu, ' ').split(/\s+/).filter(Boolean)[k] || w;
-    const parts = normWords(w);
-    return parts.length > 1 ? parts : [orig];
-  });
-  const u = normWords(input);
+// Palabras tal como las escribió el alumno (con sus mayúsculas); las contracciones, expandidas como al comparar
+const shownWords = input => String(input).replace(/[^\p{L}\p{N}'’\s-]/gu, ' ').split(/\s+/).filter(Boolean)
+  .flatMap(w => { const parts = normWords(w); return parts.length > 1 ? parts : [w]; });
+
+// El texto modelo más cercano a la respuesta, con su tabla de distancias
+function closest(u, texts) {
   let best = null;
-  for (const t of targetsOf(texts)) {
-    const f = normWords(t);
+  for (const f of targetsOf(texts).map(t => normWords(t))) {
     if (Math.abs(f.length - u.length) > 3) continue;
     const m = levWords(u, f), d = m[u.length][f.length];
     if (!best || d < best.d) best = { d, m, f };
   }
+  return best;
+}
+
+// Paso hacia atrás por la tabla de distancias: qué pasó con la palabra i del alumno y la j del modelo
+function backOp({ m, u, f }, i, j) {
+  const diag = i && j ? m[i - 1][j - 1] : NaN;
+  if (m[i][j] === diag && u[i - 1] === f[j - 1]) return 'same';
+  if (m[i][j] === diag + 1) return 'sub';
+  return i && m[i][j] === m[i - 1][j] + 1 ? 'extra' : 'missing';
+}
+const OPS = {
+  same: (d, i, j) => ({ i: i - 1, j: j - 1, seg: [d.shown[i - 1], false] }),
+  sub: (d, i, j) => ({ i: i - 1, j: j - 1, seg: [d.shown[i - 1], true], tip: subTip(d.u[i - 1], d.f[j - 1]) }),
+  extra: (d, i, j) => ({ i: i - 1, j, seg: [d.shown[i - 1], true], tip: `Sobra «${d.u[i - 1]}».` }),
+  missing: (d, i, j) => ({ i, j: j - 1, seg: [BLANK, true], tip: `Te faltó «${d.f[j - 1]}».` }),
+};
+
+// Lo que escribió el alumno, con las palabras que no calzaron marcadas, y qué falló.
+// null si la respuesta es correcta o está demasiado lejos para que el detalle ayude.
+export function answerDiff(input, texts) {
+  const u = normWords(input), best = closest(u, texts);
   if (!best || !best.d || best.d > Math.max(1, Math.min(3, best.f.length / 3 | 0))) return null;
-  const { m, f } = best, segs = [], tips = [];
-  for (let i = u.length, j = f.length; i || j;) {
-    if (i && j && u[i - 1] === f[j - 1] && m[i][j] === m[i - 1][j - 1]) { segs.unshift([shown[--i], false]); j--; }
-    else if (i && j && m[i][j] === m[i - 1][j - 1] + 1) { i--; j--; segs.unshift([shown[i], true]); tips.unshift(subTip(u[i], f[j])); }
-    else if (i && m[i][j] === m[i - 1][j] + 1) { i--; segs.unshift([shown[i], true]); tips.unshift(`Sobra «${u[i]}».`); }
-    else { j--; segs.unshift([BLANK, true]); tips.unshift(`Te faltó «${f[j]}».`); }
+  const d = { ...best, u, shown: shownWords(input) }, segs = [], tips = [];
+  for (let i = u.length, j = best.f.length; i || j;) {
+    const r = OPS[backOp(d, i, j)](d, i, j);
+    segs.unshift(r.seg);
+    if (r.tip) tips.unshift(r.tip);
+    ({ i, j } = r);
   }
   return { segs, tips };
 }

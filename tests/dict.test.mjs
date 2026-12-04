@@ -1,7 +1,7 @@
 // Tokenizador, búsqueda en el diccionario y corrector de respuestas escritas (node --test).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tokenize, lookup, plain, checkAnswer, answerDiff, tokEntries, voiceOf, containsPattern } from '../js/dict.js';
+import { tokenize, lookup, plain, checkAnswer, answerDiff, tokEntries, voiceOf, containsPattern, autoVoice, readingVoice } from '../js/dict.js';
 
 const words = text => tokenize(text).filter(t => !t.punct).map(t => t.surface);
 
@@ -92,4 +92,60 @@ test('containsPattern pide la estructura y algo propio además', () => {
 test('el hueco pegado a la puntuación sigue siendo hueco', () => {
   const ts = tokenize('Yes, I ＿.');
   assert.deepEqual(ts.map(t => [t.surface, !!t.blank, !!t.punct]), [['Yes', false, false], [',', false, true], ['I', false, false], ['＿', true, false], ['.', false, true]]);
+});
+
+test('la puntuación de apertura y la suelta quedan como tokens propios', () => {
+  assert.deepEqual(tokenize('(Hello) — I am Ana.').map(t => [t.surface, !!t.punct]),
+    [['(', true], ['Hello', false], [')', true], ['—', true], ['I', false], ['am', false], ['Ana', false], ['.', true]]);
+});
+
+test("'s después de un nombre es posesivo", () => {
+  const [t] = tokenize("Ana's");
+  assert.equal(t.entry?.id, 'Ana');
+  assert.equal(t.label, 'posesivo');
+});
+
+test('answerDiff compara las contracciones expandidas', () => {
+  const d = answerDiff("I'm student", 'I am a student.');
+  assert.deepEqual(d.segs, [['i', false], ['am', false], ['＿', true], ['student', false]]);
+});
+
+test('answerDiff compara con el modelo más parecido e ignora los de largo muy distinto', () => {
+  const models = ['Hello, I am Ana. I am a student. You are a teacher.', 'You are a doctor.', 'I am a teacher.'];
+  assert.deepEqual(answerDiff('I am a techer', models).tips, ['Revisa la ortografía: «techer» debería ser «teacher».']);
+});
+
+test("can't y won't se expanden a can not y will not", () => {
+  assert.ok(checkAnswer('You cannot', "You can't"));
+  assert.ok(checkAnswer('I will not', "I won't"));
+});
+
+test('una palabra desconocida queda sin entrada aunque parezca una forma', () => {
+  assert.equal(tokenize('pilots')[0].entry, null);
+  assert.equal(tokenize('its')[0].entry, null);
+  const [t] = tokenize("we've");
+  assert.equal(t.label, 'contracción de we have');
+  assert.deepEqual(tokEntries(t).map(e => e.id), ['we']);
+});
+
+test('las oraciones alternan voces de forma estable; las palabras sueltas usan la principal', () => {
+  assert.equal(autoVoice('student'), 'f');
+  assert.equal(autoVoice('I am Ana.'), autoVoice('I am Ana.'));
+  assert.deepEqual(['r01', 'r02'].map(readingVoice), ['m', 'f']);
+  assert.deepEqual(['I am Ana.', 'I am Sam.'].map(autoVoice), ['m', 'f']);
+});
+
+test('ortografía solo si la palabra es larga y casi igual', () => {
+  assert.deepEqual(answerDiff('I am a techr', 'I am a teacher.').tips, ['Revisa la ortografía: «techr» debería ser «teacher».']);
+  assert.deepEqual(answerDiff('I am bisy', 'I am busy.').tips, ['Revisa la ortografía: «bisy» debería ser «busy».']);
+  assert.deepEqual(answerDiff('He is a doctor', 'He is a teacher.').tips, ['«doctor» debería ser «teacher».']);
+});
+
+test('answerDiff: la palabra que falta al principio, el empate y los límites de distancia', () => {
+  assert.deepEqual(answerDiff('am a student', 'I am a student.').segs, [['＿', true], ['am', false], ['a', false], ['student', false]]);
+  assert.deepEqual(answerDiff('I am a pilot', ['I am a teacher.', 'I am a doctor.']).tips, ['«pilot» debería ser «teacher».']);
+  assert.deepEqual(answerDiff('I is', 'I am').tips, ['«is» debería ser «am».']);
+  assert.equal(answerDiff('You is a teacher', 'I am a teacher.'), null);
+  assert.equal(answerDiff('Hello you are Ana or Tom', 'Hello, I am Ana and Tom.'), null);
+  assert.equal(answerDiff('Hello I am Ana I am', 'Hello, I am Ana and I am a student.').tips.length, 3);
 });
