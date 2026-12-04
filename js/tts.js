@@ -1,5 +1,10 @@
-// Pronunciación con la síntesis de voz del navegador (Web Speech API), en inglés.
-// shortcut: depende de las voces instaladas; si suenan mal, pregenerar audios (Piper o Kokoro) como en Michi.
+// Pronunciación: audios pregenerados con Kokoro (audio/*.mp3, ver tools/gen-audio.mjs).
+// Si un texto no tiene audio, se usa la síntesis de voz del navegador (Web Speech API).
+
+import { audioKey, autoVoice } from './dict.js';
+
+let manifest = new Set();
+const ready = fetch('audio/index.json').then(r => r.ok ? r.json() : []).then(a => { manifest = new Set(a); }).catch(() => {});
 
 let voices = { f: null, m: null };
 function pickVoices() {
@@ -15,13 +20,26 @@ if ('speechSynthesis' in window) {
   speechSynthesis.onvoiceschanged = pickVoices;
 }
 
-export const ttsAvailable = () => 'speechSynthesis' in window;
-export const hasEnglishVoice = () => !!voices.f;
+export const ttsAvailable = () => manifest.size > 0 || 'speechSynthesis' in window;
+export const hasEnglishVoice = () => manifest.size > 0 || !!voices.f;
 
-// rate: 0.9 = velocidad normal
-export function speak(text, rate = 0.9, v = 'f') {
-  if (!text || !('speechSynthesis' in window)) return Promise.resolve();
+let current = null;
+// rate: 0.9 = velocidad normal. v: 'f' (Sarah, la principal) o 'm' (Liam); sin v, las oraciones se reparten entre las dos
+export async function speak(text, rate = 0.9, v) {
+  if (!text) return;
   stopSpeaking();
+  await ready;
+  v = v || autoVoice(text);
+  const key = [v, 'f', 'm'].map(x => audioKey(text, x)).find(k => manifest.has(k));
+  if (key) {
+    const a = new Audio(`audio/${key}.mp3`);
+    a.playbackRate = Math.min(2, Math.max(0.5, rate / 0.9));
+    a.preservesPitch = true;
+    current = a;
+    return new Promise(res => { a.onended = a.onerror = a.onpause = res; a.play().catch(res); });
+  }
+  if (manifest.size) console.debug('[audio] sin archivo:', v, text);
+  if (!('speechSynthesis' in window)) return;
   return new Promise(res => {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-US'; u.rate = rate;
@@ -32,5 +50,6 @@ export function speak(text, rate = 0.9, v = 'f') {
   });
 }
 export function stopSpeaking() {
+  if (current) { current.pause(); current = null; }
   if ('speechSynthesis' in window) speechSynthesis.cancel();
 }

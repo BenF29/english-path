@@ -1,7 +1,7 @@
 // Tokenizador, búsqueda en el diccionario y corrector de respuestas escritas (node --test).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tokenize, lookup, plain, checkAnswer, answerDiff, tokEntries, voiceOf, containsPattern, autoVoice, readingVoice } from '../js/dict.js';
+import { tokenize, lookup, plain, checkAnswer, answerDiff, tokEntries, voiceOf, containsPattern, autoVoice, readingVoice, audioKey } from '../js/dict.js';
 
 const words = text => tokenize(text).filter(t => !t.punct).map(t => t.surface);
 
@@ -166,3 +166,8 @@ test('comparativo y superlativo regulares de un adjetivo conocido', () => {
   assert.equal(tokenize('finer')[0].entry?.id, 'fine');
 });
 
+test('audioKey es estable y distingue la voz', () => {
+  assert.equal(audioKey('Hello!', 'f'), audioKey('Hello!', 'f'));
+  assert.notEqual(audioKey('Hello!', 'f'), audioKey('Hello!', 'm'));
+  assert.match(audioKey('Hello!'), /^[0-9a-z]+$/);
+});
