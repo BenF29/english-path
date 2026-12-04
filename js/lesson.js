@@ -11,7 +11,7 @@ import { ENTRIES, lookup, tokenize, sayWord, voiceOf, checkAnswer, containsPatte
 import * as S from './state.js';
 import READINGS from './data/readings.js';
 import { speak, stopSpeaking } from './tts.js';
-import { esc, diffHtml, $, $$, shuffle, pick, en, rich, audioBtn, sayBtn, spoken, sfx, POS, closePop, esHint } from './ui.js';
+import { esc, diffHtml, $, $$, shuffle, pick, en, rich, audioBtn, sayBtn, spoken, sfx, POS, closePop, esHint, icon } from './ui.js';
 import { t } from './uitext.js';
 
 // Enunciado de una pregunta: '@clave' usa una plantilla de uitext.js (pasa a inglés con el avance)
@@ -66,7 +66,7 @@ function qListenWord(e, pool, srs, similar) {
     opts: shuffle([e, ...ds]).map(x => ({ key: x.id, html: esc(x.es) })), answer: e.id,
     why: `Era <span lang="en">${esc(e.w)}</span> = <b>${esc(e.es)}</b>` };
 }
-const listenBox = text => `<div class="listen"><button class="play big" data-say="${esc(text)}">🔊</button><button class="play slow" data-slow="${esc(text)}" title="Más lento">🐢</button></div>`;
+const listenBox = text => `<div class="listen"><button class="play big" data-say="${esc(text)}" aria-label="Escuchar">${icon('volume')}</button><button class="play slow" data-slow="${esc(text)}" aria-label="Escuchar más lento">0.7×</button></div>`;
 
 // Las fichas van en minúscula (salvo I y los nombres), para que la mayúscula no delate cuál va primero
 const tileText = tk => /^I($|['’])/.test(tk.surface) || tk.entry?.pos === 'name' ? tk.surface : tk.surface.toLowerCase();
@@ -79,16 +79,16 @@ function buildItem(s) {
 }
 // Producción: escribir la oración en inglés. Las fichas quedan como ayuda.
 function qWrite(s) {
-  return { kind: 'write', prompt: `<div class="qlabel">✍️ ${t('q.write')}</div><div class="qes">«${rich(s.es)}»</div>`,
+  return { kind: 'write', prompt: `<div class="qlabel">${t('q.write')}</div><div class="qes">«${rich(s.es)}»</div>`,
     targets: [s.en, ...(s.alt || [])], text: s.en, why: rich(s.why), after: spoken(s.en), hint: buildItem({ ...s, extra: [] }) };
 }
 function qWriteWord(e, srs) {
-  return { kind: 'write', srs, prompt: `<div class="qlabel">✍️ ${t('q.sayWrite')}</div><div class="qes">«${esc(e.es)}»</div>`,
+  return { kind: 'write', srs, prompt: `<div class="qlabel">${t('q.sayWrite')}</div><div class="qes">«${esc(e.es)}»</div>`,
     targets: [e.w], text: `${e.w}=${e.id}`, after: sayWord(e), why: `«${esc(e.es)}» = <span lang="en">${esc(e.w)}</span>` };
 }
 // Dictado: escuchar y escribir
 function qDictation(text, es) {
-  return { kind: 'write', listen: spoken(text), prompt: `<div class="qlabel">🎧 ${t('q.dictation')}</div>${listenBox(spoken(text))}`,
+  return { kind: 'write', listen: spoken(text), prompt: `<div class="qlabel">${t('q.dictation')}</div>${listenBox(spoken(text))}`,
     targets: [text], text, why: es ? `«${rich(es)}»` : '', hint: buildItem({ en: text, es: es || '' }) };
 }
 // Oraciones de una lección aptas para dictado (cortas y con traducción)
@@ -137,13 +137,13 @@ function fromAuthored(s) {
       return qMatch(s.pairs.map(([a, b]) => [a, b, spoken(a)]));
     // Transformar: dada una oración, escribirla en otra forma (I am → I'm). exact: no acepta la forma sin contraer
     case 'transform':
-      return { kind: 'write', prompt: `<div class="qlabel">✍️ ${qlab(s.q)}</div><div class="qjp">${en(s.en, { cls: 'big' })} ${audioBtn(s.en)}</div>${s.es ? `<div class="qes small">${esHint(rich(s.es))}</div>` : ''}`,
+      return { kind: 'write', prompt: `<div class="qlabel">${qlab(s.q)}</div><div class="qjp">${en(s.en, { cls: 'big' })} ${audioBtn(s.en)}</div>${s.es ? `<div class="qes small">${esHint(rich(s.es))}</div>` : ''}`,
         targets: [s.a, ...(s.alt || [])], exact: !!s.exact, text: s.a, why: rich(s.why), after: spoken(s.a) };
     case 'error':
       return { kind: 'pick', text: s.en, bad: s.bad, fix: s.fix, es: s.es, why: rich(s.why), after: spoken(s.fix) };
     // Responder una pregunta en inglés: vale una de las respuestas modelo (a) o cualquiera que contenga pat
     case 'answer':
-      return { kind: 'write', prompt: `<div class="qlabel">💬 ${t('q.answer')}</div><div class="qjp">${en(s.en, { cls: 'mid' })} ${audioBtn(s.en)}</div>`,
+      return { kind: 'write', prompt: `<div class="qlabel">${t('q.answer')}</div><div class="qjp">${en(s.en, { cls: 'mid' })} ${audioBtn(s.en)}</div>`,
         say: spoken(s.en), pat: s.pat, targets: s.a, text: s.a[0], why: rich(s.why) };
   }
   return null;
@@ -305,7 +305,7 @@ export function play(root, { mode, lesson, unit, ids, onExit, fresh }) {
   root.innerHTML = `
     <div class="player">
       <header class="ph">
-        <button class="icon close" aria-label="Salir">✕</button>
+        <button class="icon close" aria-label="Salir">${icon('x')}</button>
         <div class="bar"><i></i></div>
         <div class="ptag" aria-live="polite"></div>
       </header>
@@ -336,7 +336,7 @@ export function play(root, { mode, lesson, unit, ids, onExit, fresh }) {
     const p = queue[Math.min(st.i, queue.length - 1)]?.part;
     const from = parts.length > 1 ? queue.findIndex(x => x.part === p) : 0;
     const to = parts.length > 1 ? queue.findLastIndex(x => x.part === p) + 1 : queue.length;
-    $('.bar i', root).style.width = Math.round(100 * (st.i - from) / (to - from)) + '%';
+    $('.bar i', root).style.transform = `scaleX(${(st.i - from) / (to - from)})`;
     $('.ptag', root).textContent = parts.length > 1 ? `Tramo ${p + 1}/${parts.length}` : '';
   }
 
@@ -363,9 +363,9 @@ export function play(root, { mode, lesson, unit, ids, onExit, fresh }) {
     persist();
     phase = 'break'; fb.innerHTML = ''; foot.className = 'pfoot';
     const p = queue[st.i].part;
-    $('.bar i', root).style.width = '100%';
-    body.innerHTML = `<article class="card teach pbreak"><div class="kicker">✓ ${t('p.partDone')} · ${p}/${parts.length}</div>
-      <h2>${t('p.partNext')}: ${rich(parts[p])}</h2><p class="muted">Puedes seguir ahora o salir: retomarás aquí mismo.</p>
+    $('.bar i', root).style.transform = 'scaleX(1)';
+    body.innerHTML = `<article class="card teach pbreak"><div class="pb-mark">${icon('check')}</div><h2>${t('p.partNext')}: ${rich(parts[p])}</h2>
+      <p class="hero-meta">${t('p.partDone')}: ${p} de ${parts.length}</p><p class="muted">Puedes seguir ahora o salir: retomarás aquí mismo.</p>
       <button class="btn ghost pexit">${t('p.exit')}</button></article>`;
     $('.pexit', body).onclick = () => { cleanup(); onExit(); };
     setBtn('next', 'p.next'); btn.disabled = false; btn.classList.remove('hide');
@@ -393,7 +393,7 @@ export function play(root, { mode, lesson, unit, ids, onExit, fresh }) {
     }
     if (it.srs && first) S.gradeWord(it.srs, ok);
     foot.className = 'pfoot ' + (ok ? 'ok' : 'bad');
-    fb.innerHTML = `<div class="fb-t">${ok ? '✓ ' + t('p.ok') : '✗ ' + t('p.bad')}</div>
+    fb.innerHTML = `<div class="fb-t">${icon(ok ? 'check' : 'x')}${t(ok ? 'p.ok' : 'p.bad')}</div>
       ${!ok && correctHtml ? `<div class="fb-a">Respuesta correcta: ${correctHtml}</div>` : ''}
       ${note ? `<div class="fb-n">${note}</div>` : ''}
       ${it.why ? `<div class="fb-w">${it.why}</div>` : ''}`;
@@ -446,7 +446,7 @@ export function play(root, { mode, lesson, unit, ids, onExit, fresh }) {
         <div class="recap"><h3>${t('p.canNow')}</h3>${lesson.goal ? `<p>${rich(lesson.goal)}</p>` : ''}${lesson.grammar?.length ? `<ul class="gram">${lesson.grammar.map(g => `<li>${rich(g)}</li>`).join('')}</ul>` : ''}</div>
         ${missed}
         ${ws.length ? `<h3>Palabras nuevas (${ws.length})</h3><div class="wordchips">${ws.map(e => en(`${e.w}=${e.id}`)).join('')}</div><p class="muted small">Entran a tu repaso espaciado.</p>` : ''}
-        ${reads.map(r => `<a class="callout link rrec" href="#/lectura/${r.id}">📖 <b>${t('p.reading')}:</b> ${en(r.title, { plain: true })} · ${esc(r.es)}</a>`).join('')}`;
+        ${reads.map(r => `<a class="callout link rrec" href="#/lectura/${r.id}">${icon('book')}<span><b>${t('p.reading')}:</b> ${en(r.title, { plain: true })} (${esc(r.es)})</span></a>`).join('')}`;
     } else {
       S.addXP(st.xp); sfx('done');
       html = `<div class="done"><h2>Repaso terminado</h2>
@@ -472,20 +472,19 @@ const RENDER = {
   teach(it, body) {
     const s = it.step;
     body.innerHTML = `<article class="card teach">
-      <div class="kicker">📘 Aprende</div><h2>${rich(s.title)}</h2>
+      <h2>${rich(s.title)}</h2>
       <div class="tbody">${rich(s.body)}</div>
       ${s.ex?.length ? `<ul class="examples">${s.ex.map(([j, e]) => `<li><div>${en(j, { cls: 'mid' })} ${audioBtn(j)}</div><div class="tr">${rich(e)}</div></li>`).join('')}</ul>` : ''}
-      ${s.tip ? `<div class="tip">💡 ${rich(s.tip)}</div>` : ''}
+      ${s.tip ? `<div class="tip">${rich(s.tip)}</div>` : ''}
       <p class="hint">Toca cualquier palabra en inglés para ver su significado.</p>
     </article>`;
   },
   dialog(it, body) {
     const s = it.step;
     const names = [...new Set(s.lines.map(l => l[0]))];
-    const av = ['🧑🏻', '👩🏽', '👨🏻‍🏫', '👧🏻', '🧑🏽‍💼'];
-    body.innerHTML = `<article class="card dialog"><div class="kicker">💬 Diálogo</div><h2>${rich(s.title || 'Escucha la conversación')}</h2>
+    body.innerHTML = `<article class="card dialog"><h2>${rich(s.title || 'Escucha la conversación')}</h2>
       <div class="lines"></div>
-      <div class="dl-tools"><button class="btn sm ghost tr-all">Mostrar traducciones</button><button class="btn sm ghost play-all">▶ Escuchar todo</button></div></article>`;
+      <div class="dl-tools"><button class="btn sm ghost tr-all">Mostrar traducciones</button><button class="btn sm ghost play-all">${icon('play')}Escuchar todo</button></div></article>`;
     const box = $('.lines', body);
     let shown = 0;
     const addLine = () => {
@@ -493,7 +492,7 @@ const RENDER = {
       const side = names.indexOf(who) % 2 ? 'r' : 'l';
       const div = document.createElement('div');
       div.className = 'line ' + side;
-      div.innerHTML = `<div class="av" title="${esc(who)}">${av[names.indexOf(who) % av.length]}</div><div class="bubble"><div class="who">${esc(who)}</div>${en(j, { cls: 'mid' })} ${audioBtn(j, '', voiceOf(who))}<div class="tr hidden">${rich(es)}</div><button class="show-tr" aria-label="Ver traducción">ES</button></div>`;
+      div.innerHTML = `<div class="av" aria-hidden="true">${esc(who[0])}</div><div class="bubble"><div class="who">${esc(who)}</div>${en(j, { cls: 'mid' })} ${audioBtn(j, '', voiceOf(who))}<div class="tr hidden">${rich(es)}</div><button class="show-tr" aria-label="Ver traducción">ES</button></div>`;
       box.appendChild(div);
       $('.show-tr', div).onclick = () => $('.tr', div).classList.toggle('hidden');
       if (S.settings().sound !== false) speak(spoken(j), S.settings().rate, voiceOf(who));
@@ -514,11 +513,11 @@ const RENDER = {
   },
   wordCard(it, body) {
     const e = it.e;
-    body.innerHTML = `<article class="card wcard"><div class="kicker">🆕 Palabra nueva</div>
+    body.innerHTML = `<article class="card wcard">
       <div class="word-hero">${en(`${e.w}=${e.id}`, { cls: 'hero' })}</div>
       <div class="word-es">${esc(e.es)}</div>
-      <div class="muted small">${esc(POS[e.pos] || '')}</div>
-      ${e.note ? `<div class="tip">💡 ${rich(e.note)}</div>` : ''}
+      <div class="muted small">Palabra nueva${POS[e.pos] ? ', ' + esc(POS[e.pos]) : ''}</div>
+      ${e.note ? `<div class="tip">${rich(e.note)}</div>` : ''}
       <div class="row center">${sayBtn(sayWord(e), 'Escuchar')}</div></article>`;
     if (S.settings().sound !== false) setTimeout(() => speak(sayWord(e), S.settings().rate), 200);
   },
@@ -625,7 +624,7 @@ const RENDER = {
     it.hinted = false;
     body.innerHTML = `<div class="q">${it.prompt}</div>
       <div class="write-box"><input class="type-in" lang="en" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe en inglés…" aria-label="Tu respuesta"></div>
-      <div class="row center">${it.hint ? '<button class="btn sm ghost use-tiles">🧩 Usar fichas (menos XP)</button>' : ''}</div>`;
+      <div class="row center">${it.hint ? '<button class="btn sm ghost use-tiles">Usar fichas (menos XP)</button>' : ''}</div>`;
     const inp = $('input', body);
     let inner = null;
     inp.oninput = () => setReady(inp.value.trim().length > 0);
@@ -651,7 +650,7 @@ const RENDER = {
   // Encontrar el error: tocar la palabra que está mal
   pick(it, body, setReady) {
     const toks = tokenize(it.text);
-    body.innerHTML = `<div class="q"><div class="qlabel">🔎 ${t('q.error')}</div>${it.es ? `<div class="qes small">${esHint(`«${rich(it.es)}»`)}</div>` : ''}</div>
+    body.innerHTML = `<div class="q"><div class="qlabel">${t('q.error')}</div>${it.es ? `<div class="qes small">${esHint(`«${rich(it.es)}»`)}</div>` : ''}</div>
       <div class="err-line" lang="en">${toks.map((tk, k) => tk.punct ? `<span>${esc(tk.surface)}</span>` : `<button class="tile etok" data-k="${k}">${esc(tk.surface)}</button>`).join('')}</div>`;
     let sel = null;
     $$('.etok', body).forEach(b => b.onclick = () => {

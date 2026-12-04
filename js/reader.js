@@ -5,11 +5,11 @@ import { LESSONS, LESSON_INDEX } from './data/curriculum.js';
 import { tokenize, tokEntries, checkAnswer, answerDiff, readingVoice } from './dict.js';
 import * as S from './state.js';
 import { speak, stopSpeaking } from './tts.js';
-import { esc, diffHtml, $, $$, en, rich, spoken, sfx, confetti, toast, esHint } from './ui.js';
+import { esc, diffHtml, $, $$, en, rich, spoken, sfx, confetti, toast, esHint, icon } from './ui.js';
 import { t } from './uitext.js';
 
 export const LEVELS = {
-  1: { name: 'Primeras lecturas', hint: 'tras «El verbo to be»', color: '#1971c2' },
+  1: { name: 'Primeras lecturas', hint: 'tras «El verbo to be»' },
 };
 
 export const allReadings = () => READINGS;
@@ -33,11 +33,11 @@ export function renderList(root) {
   for (const r of READINGS) (byLevel[r.level] ||= []).push(r);
   const recs = READINGS.map(r => [r, coverage(r)]).filter(([r, c]) => !S.me()?.readings[r.id] && c.pct >= 90);
   root.innerHTML = `<section class="page">
-    <h1>📖 ${t('nav.lecturas')}</h1>
+    <h1>${t('nav.lecturas')}</h1>
     <p class="lead">Textos graduados para practicar comprensión. El porcentaje indica cuántas palabras del texto ya conoces: con <b>más de 90 %</b> la lectura es cómoda y aprendes las palabras nuevas por contexto.</p>
-    ${recs.length ? `<div class="callout">✨ Tienes <b>${recs.length}</b> lectura${recs.length > 1 ? 's' : ''} lista${recs.length > 1 ? 's' : ''} para ti.</div>` : `<div class="callout muted">Avanza en el camino para desbloquear más vocabulario: las lecturas se vuelven comprensibles a medida que aprendes.</div>`}
+    ${recs.length ? `<div class="callout">Tienes <b>${recs.length}</b> lectura${recs.length > 1 ? 's' : ''} lista${recs.length > 1 ? 's' : ''} para ti.</div>` : `<div class="callout muted">Avanza en el camino para desbloquear más vocabulario: las lecturas se vuelven comprensibles a medida que aprendes.</div>`}
     ${Object.keys(byLevel).sort().map(lv => `
-      <h2 class="lvl" style="--c:${LEVELS[lv]?.color}">Nivel ${lv} · ${esc(LEVELS[lv]?.name || '')} <small>${esc(LEVELS[lv]?.hint || '')}</small></h2>
+      <h2 class="lvl">Nivel ${lv}: ${esc(LEVELS[lv]?.name || '')} <small>${esc(LEVELS[lv]?.hint || '')}</small></h2>
       <div class="rgrid">${byLevel[lv].sort((a, b) => (LESSON_INDEX[a.after] ?? 99) - (LESSON_INDEX[b.after] ?? 99)).map(card).join('')}</div>`).join('')}
   </section>`;
 }
@@ -47,13 +47,13 @@ function card(r) {
   const done = S.me()?.readings[r.id];
   const cls = c.pct >= 90 ? 'easy' : c.pct >= 75 ? 'mid' : 'hard';
   const n = r.paras.flat().length;
-  const badge = done ? `<span class="tag ok">${done.listened ? '🎧' : '✓'} ${done.best}/${done.total}</span>` : c.pct >= 90 ? '<span class="tag rec">Recomendada</span>' : c.pct < 75 ? '<span class="tag">Desafiante</span>' : '';
+  const badge = done ? `<span class="tag ok">${icon('check')}${done.best}/${done.total}${done.listened ? ' de oído' : ''}</span>` : c.pct >= 90 ? '<span class="tag rec">Recomendada</span>' : c.pct < 75 ? '<span class="tag">Desafiante</span>' : '';
   return `<a class="rcard ${cls}" href="#/lectura/${r.id}">
     <div class="rc-top"><span class="rc-topic">${esc(r.topic || '')}</span>${badge}</div>
     <div class="rc-title">${en(r.title, { plain: true })}</div>
     <div class="rc-es">${esc(r.es || '')}</div>
     <div class="meter" title="Palabras que conoces"><i style="width:${c.pct}%"></i></div>
-    <div class="rc-foot"><span>${c.pct}% conocidas</span><span>${n} oraciones · ${r.questions.length} preguntas</span></div>
+    <div class="rc-foot"><span>${c.pct}% conocidas</span><span>${n} oraciones, ${r.questions.length} preguntas</span></div>
     ${c.pct < 90 && r.after && !S.lessonDone(r.after) ? `<div class="rc-after">Ideal después de «${esc(LESSONS[LESSON_INDEX[r.after]].title)}»</div>` : ''}
   </a>`;
 }
@@ -67,35 +67,35 @@ export function renderReading(root, id) {
   const sents = r.paras.flat();
   let gi = 0;
   root.innerHTML = `<section class="page reader">
-    <a class="back" href="#/lecturas">← Lecturas</a>
+    <a class="back" href="#/lecturas">Todas las lecturas</a>
     <div class="r-head">
-      <span class="tag" style="--c:${LEVELS[r.level]?.color}">Nivel ${r.level}</span> <span class="muted">${esc(r.topic || '')}</span>
+      <span class="tag">Nivel ${r.level}</span> <span class="muted">${esc(r.topic || '')}</span>
       <h1>${en(r.title)}</h1><div class="muted">${esc(r.es || '')}</div>
     </div>
     <div class="seg" role="tablist" aria-label="Modo">
-      <button role="tab" data-mode="read" class="${listen ? '' : 'on'}">📖 Leer</button>
-      <button role="tab" data-mode="listen" class="${listen ? 'on' : ''}">🎧 Escuchar primero</button>
+      <button role="tab" data-mode="read" class="${listen ? '' : 'on'}">Leer</button>
+      <button role="tab" data-mode="listen" class="${listen ? 'on' : ''}">Escuchar primero</button>
     </div>
     ${listen ? `<div class="lplayer card">
-      <div class="lp-info"><b>🎧 Comprensión auditiva</b><span class="muted small">Escucha el texto (las veces que quieras) y responde sin leerlo. Después puedes mostrarlo.</span></div>
+      <div class="lp-info"><b>Comprensión auditiva</b><span class="muted small">Escucha el texto (las veces que quieras) y responde sin leerlo. Después puedes mostrarlo.</span></div>
       <div class="lp-ctrl">
-        <button class="icon" id="lpPrev" aria-label="Oración anterior">⏮</button>
-        <button class="play big" id="lpPlay" aria-label="Reproducir">▶</button>
-        <button class="icon" id="lpNext" aria-label="Oración siguiente">⏭</button>
-        <button class="icon" id="lpRep" aria-label="Repetir oración">🔁</button>
-        <label class="sw"><input type="checkbox" id="lpSlow"> 🐢 Lento</label>
+        <button class="icon" id="lpPrev" aria-label="Oración anterior">${icon('prev')}</button>
+        <button class="play big" id="lpPlay" aria-label="Reproducir">${icon('play')}</button>
+        <button class="icon" id="lpNext" aria-label="Oración siguiente">${icon('next')}</button>
+        <button class="icon" id="lpRep" aria-label="Repetir oración">${icon('repeat')}</button>
+        <label class="sw"><input type="checkbox" id="lpSlow"> Lento</label>
       </div>
-      <div class="lp-prog"><div class="meter"><i style="width:0"></i></div><span id="lpN">Oración 1 de ${sents.length}</span></div>
+      <div class="lp-prog"><div class="meter"><i class="grow"></i></div><span id="lpN">Oración 1 de ${sents.length}</span></div>
     </div>` : ''}
     <div class="r-tools">
-      ${listen ? '' : `<button class="btn sm ghost" id="playAll">▶ ${t('r.listen')}</button>`}
+      ${listen ? '' : `<button class="btn sm ghost" id="playAll">${icon('play')}${t('r.listen')}</button>`}
       <label class="sw"><input type="checkbox" id="trT"> Traducción</label>
       <label class="sw"><input type="checkbox" id="newT" checked> Resaltar palabras nuevas</label>
     </div>
-    <div class="cov"><div class="meter"><i style="width:${c.pct}%"></i></div><span>Conoces el <b>${c.pct}%</b> de las palabras${c.unknown.length ? ` · ${c.unknown.length} nuevas (subrayadas)` : ''}</span></div>
+    <div class="cov"><div class="meter"><i style="width:${c.pct}%"></i></div><span>Conoces el <b>${c.pct}%</b> de las palabras${c.unknown.length ? `; ${c.unknown.length} nuevas, subrayadas` : ''}</span></div>
     <article class="text marknew${listen ? ' veiled' : ''}">
       ${listen ? '<div class="veil"><p>El texto está oculto para practicar la escucha.</p><button class="btn sm" id="reveal">Mostrar texto</button></div>' : ''}
-      ${r.paras.map(p => `<p>${p.map(([j, es]) => `<span class="sent" data-g="${gi++}"><span class="sj">${en(j, { mark: 'known' })}</span><button class="sp-say" data-say="${esc(spoken(j))}" data-voice="${readingVoice(r.id)}" aria-label="Escuchar oración">🔈</button><span class="str">${rich(es)}</span></span>`).join(' ')}</p>`).join('')}
+      ${r.paras.map(p => `<p>${p.map(([j, es]) => `<span class="sent" data-g="${gi++}"><span class="sj">${en(j, { mark: 'known' })}</span><button class="sp-say" data-say="${esc(spoken(j))}" data-voice="${readingVoice(r.id)}" aria-label="Escuchar oración">${icon('volume')}</button><span class="str">${rich(es)}</span></span>`).join(' ')}</p>`).join('')}
     </article>
     ${c.unknown.length ? `<details class="newwords"><summary>Palabras nuevas en este texto (${c.unknown.length})</summary>
       <div class="nwlist">${c.unknown.map(e => `<div class="nw">${en(`${e.w}=${e.id}`)} — ${esc(e.es)}</div>`).join('')}</div>
@@ -122,12 +122,12 @@ export function renderReading(root, id) {
   const showIdx = () => {
     const n = $('#lpN', root); if (!n) return;
     n.textContent = `Oración ${idx + 1} de ${sentEls.length}`;
-    $('.lp-prog i', root).style.width = Math.round(100 * idx / Math.max(1, sentEls.length - 1)) + '%';
+    $('.lp-prog i', root).style.transform = `scaleX(${idx / Math.max(1, sentEls.length - 1)})`;
   };
   async function playFrom(i, single = false) {
     const my = ++run;
     idx = Math.max(0, Math.min(i, sentEls.length - 1));
-    $('#lpPlay', root).textContent = '⏸';
+    setPlay(true);
     while (idx < sentEls.length && my === run) {
       showIdx();
       sentEls.forEach(x => x.classList.remove('reading')); sentEls[idx].classList.add('reading');
@@ -138,10 +138,14 @@ export function renderReading(root, id) {
       idx++;
       await new Promise(res => setTimeout(res, 350));
     }
-    if (my === run) $('#lpPlay', root).textContent = '▶';
+    if (my === run) setPlay(false);
   }
-  const pause = () => { run++; stopSpeaking(); $('#lpPlay', root).textContent = '▶'; };
-  $('#lpPlay', root)?.addEventListener('click', ev => ev.currentTarget.textContent === '⏸' ? pause() : playFrom(idx));
+  function setPlay(on) {
+    const b = $('#lpPlay', root);
+    b.dataset.on = on ? '1' : ''; b.innerHTML = icon(on ? 'pause' : 'play'); b.setAttribute('aria-label', on ? 'Pausar' : 'Reproducir');
+  }
+  const pause = () => { run++; stopSpeaking(); setPlay(false); };
+  $('#lpPlay', root)?.addEventListener('click', ev => ev.currentTarget.dataset.on ? pause() : playFrom(idx));
   $('#lpPrev', root)?.addEventListener('click', () => playFrom(idx - 1));
   $('#lpNext', root)?.addEventListener('click', () => playFrom(idx + 1));
   $('#lpRep', root)?.addEventListener('click', () => playFrom(idx, true));
@@ -149,15 +153,16 @@ export function renderReading(root, id) {
 
   let playing = false;
   $('#playAll', root)?.addEventListener('click', async ev => {
-    if (playing) { playing = false; stopSpeaking(); ev.target.textContent = '▶ Escuchar'; return; }
-    playing = true; ev.target.textContent = '■ Detener';
+    const b = ev.currentTarget, label = on => { b.innerHTML = on ? `${icon('stop')}Detener` : `${icon('play')}${t('r.listen')}`; };
+    if (playing) { playing = false; stopSpeaking(); label(false); return; }
+    playing = true; label(true);
     for (const s of $$('.sent', text)) {
       if (!playing) break;
       s.classList.add('reading');
       await speak(s.querySelector('.sp-say').dataset.say, S.settings().rate, readingVoice(r.id));
       s.classList.remove('reading');
     }
-    playing = false; ev.target.textContent = '▶ Escuchar';
+    playing = false; label(false);
   });
   $('#addAll', root)?.addEventListener('click', () => { c.unknown.forEach(e => S.addWordToReview(e.id)); toast(`${c.unknown.length} palabras añadidas a tu repaso`); renderReading(root, id); });
   document.addEventListener('words-changed', function h() { if (location.hash === '#/lectura/' + id) renderReading(root, id); document.removeEventListener('words-changed', h); }, { once: true });
@@ -186,8 +191,8 @@ export function renderReading(root, id) {
       });
       if (inp) inp.disabled = true;
       btn.remove();
-      $('.rfb', box).innerHTML = `<b>${ok ? '✓ ¡Correcto!' : '✗ No es correcto.'}</b> ${q.t === 'text' && !ok ? `Respuesta aceptada: <span lang="en">${esc(q.accept[0])}</span>. ${diffHtml(answerDiff(inp.value, q.accept))} ` : ''}${rich(q.why || '')}
-        ${q.ev !== undefined ? `${listen ? '<button class="btn sm ghost play-ev">🔊 Escuchar la parte clave</button>' : ''}<button class="btn sm ghost show-ev">Ver en el texto</button>` : ''}`;
+      $('.rfb', box).innerHTML = `<b>${icon(ok ? 'check' : 'x')}${ok ? 'Correcto.' : 'No es correcto.'}</b> ${q.t === 'text' && !ok ? `Respuesta aceptada: <span lang="en">${esc(q.accept[0])}</span>. ${diffHtml(answerDiff(inp.value, q.accept))} ` : ''}${rich(q.why || '')}
+        ${q.ev !== undefined ? `${listen ? `<button class="btn sm ghost play-ev">${icon('volume')}Escuchar la parte clave</button>` : ''}<button class="btn sm ghost show-ev">Ver en el texto</button>` : ''}`;
       $('.show-ev', box)?.addEventListener('click', () => { reveal(); highlight(q.ev, true); });
       $('.play-ev', box)?.addEventListener('click', () => playEv(q.ev));
       if (!ok) highlight(q.ev, false);
@@ -210,10 +215,10 @@ export function renderReading(root, id) {
     if (perfect) confetti();
     sfx('done');
     const nextR = READINGS.filter(x => x.id !== r.id && !S.me()?.readings[x.id]).map(x => [x, coverage(x).pct]).sort((a, b) => b[1] - a[1])[0];
-    box.innerHTML = `<div class="done-ic">${perfect ? '🏆' : score >= results.length / 2 ? '⭐' : '📖'}</div>
-      <h3>${score} de ${results.length} correctas · +${score * 10 + 10} XP</h3>
+    box.innerHTML = `<div class="done-ic">${score}<span>/${results.length}</span></div>
+      <h3>Correctas, +${score * 10 + 10} XP</h3>
       <p>${perfect ? (byEar ? '¡Comprensión auditiva perfecta: lo entendiste sin leerlo!' : '¡Comprensión perfecta!') : byEar ? 'Muestra el texto y léelo mientras escuchas: luego inténtalo otra vez solo escuchando.' : 'Relee las oraciones resaltadas y vuelve a intentarlo cuando quieras.'}</p>
-      <div class="row center"><button class="btn ghost" id="retry">${t('prev.again')}</button>${nextR ? `<a class="btn primary" href="#/lectura/${nextR[0].id}">${t('r.next')} →</a>` : ''}</div>`;
+      <div class="row center"><button class="btn ghost" id="retry">${t('prev.again')}</button>${nextR ? `<a class="btn primary" href="#/lectura/${nextR[0].id}">${t('r.next')}</a>` : ''}</div>`;
     $('#retry', box).onclick = () => { renderReading(root, id); scrollTo(0, 0); };
   }
 }

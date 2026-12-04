@@ -14,6 +14,27 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const pick = (a, n) => shuffle(a).slice(0, n);
 
+// Íconos de línea propios (24×24, trazo del color del texto). Solo para controles y estados.
+const ICONS = {
+  volume: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
+  book: '<path d="M2.5 4.5H8a4 4 0 0 1 4 4V20a3 3 0 0 0-3-3H2.5z"/><path d="M21.5 4.5H16a4 4 0 0 0-4 4V20a3 3 0 0 1 3-3h6.5z"/>',
+  route: '<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/>',
+  review: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/>',
+  cards: '<rect x="3" y="7" width="13" height="14" rx="2.5"/><path d="M8 3h10.5A2.5 2.5 0 0 1 21 5.5V16"/>',
+  flame: '<path d="M12 3c.8 3.6 5 5.6 5 10.5a5 5 0 0 1-10 0c0-2.2 1-3.8 2.2-4.8.2 1.6.9 2.6 1.9 3.1-.2-3 .2-5.8.9-8.8z"/>',
+  play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',
+  prev: '<path d="M18 19 9 12l9-7z"/><path d="M6 5v14"/>',
+  next: '<path d="m6 5 9 7-9 7z"/><path d="M18 5v14"/>',
+  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  alert: '<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+};
+export const icon = name => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+
 export const POS = {
   n: 'sustantivo', pron: 'pronombre', v: 'verbo', adj: 'adjetivo', adv: 'adverbio', prep: 'preposición',
   det: 'artículo o determinante', conj: 'conector', q: 'interrogativo', exp: 'expresión', name: 'nombre propio',
@@ -44,7 +65,7 @@ export function en(text, { cls = '', plain = false, mark = 'none', blank = '' } 
   return `<span class="en ${cls}" lang="en">${out.join('')}</span>`;
 }
 
-// Traducción de un enunciado en japonés: oculta hasta tocar «ES» (la pregunta se intenta entender primero)
+// Traducción de un enunciado: oculta hasta tocar «ES» (la pregunta se intenta entender primero)
 export const esHint = html => `<button type="button" class="es-btn" aria-label="Ver traducción">ES</button><span class="es-tr" hidden>${html}</span>`;
 
 // Marcado ligero para explicaciones: **negrita**, *cursiva*, {inglés}, saltos de línea
@@ -62,7 +83,7 @@ export function rich(s) {
 export const audioBtn = (text, label = '', voice = '') => sayBtn(spoken(text), label, voice);
 // Botón de audio para un texto ya listo para pronunciar
 export function sayBtn(say, label = '', voice = '') {
-  return `<button class="audio" data-say="${esc(say)}"${voice ? ` data-voice="${voice}"` : ''} aria-label="Escuchar">🔊${label ? ' ' + esc(label) : ''}</button>`;
+  return `<button class="audio" data-say="${esc(say)}"${voice ? ` data-voice="${voice}"` : ''} aria-label="Escuchar">${icon('volume')}${label ? `<span>${esc(label)}</span>` : ''}</button>`;
 }
 
 // ───── Ventana de significado ─────
@@ -73,11 +94,11 @@ function entryHtml(e, surface, label) {
   const form = surface.toLowerCase() !== e.w.toLowerCase() ? `<div class="pop-form">Forma de <b lang="en">${esc(e.w)}</b>${label ? ` · ${esc(label)}` : ''}</div>` : '';
   let status;
   if (e.pos === 'name') status = '<span class="tag">nombre propio</span>';
-  else if (known) status = '<span class="tag ok">✓ ya la aprendiste</span>';
-  else status = `<span class="tag new">nueva</span>${wl ? ` <span class="muted small">se enseña en «${esc(wl.l.title)}»</span>` : ''} <button class="btn sm" data-addword="${esc(e.id)}">+ Añadir a repaso</button>`;
+  else if (known) status = `<span class="tag ok">${icon('check')} ya la aprendiste</span>`;
+  else status = `<span class="tag new">nueva</span>${wl ? ` <span class="muted small">se enseña en «${esc(wl.l.title)}»</span>` : ''} <button class="btn sm" data-addword="${esc(e.id)}">Añadir al repaso</button>`;
   return `<div class="pop-es">${esc(e.es)}</div>${form}
     <div class="pop-pos">${esc(POS[e.pos] || e.pos)}</div>
-    ${e.note ? `<div class="pop-note">💡 ${rich(e.note)}</div>` : ''}
+    ${e.note ? `<div class="pop-note">${rich(e.note)}</div>` : ''}
     <div class="pop-st">${status}</div>`;
 }
 function showWord(el) {
@@ -147,11 +168,9 @@ export function sfx(kind) {
 export function confetti() {
   const box = document.createElement('div');
   box.className = 'confetti';
-  const colors = ['#1971c2', '#e8590c', '#2f9e44', '#f59f00', '#c2255c', '#7048e8'];
   for (let i = 0; i < 60; i++) {
     const s = document.createElement('i');
     s.style.left = Math.random() * 100 + '%';
-    s.style.background = colors[i % colors.length];
     s.style.animationDelay = Math.random() * 0.6 + 's';
     s.style.transform = `rotate(${Math.random() * 360}deg)`;
     box.appendChild(s);
