@@ -55,6 +55,56 @@ export const VOCAB = [
   ['fine', 'bien', 'adj', 'La respuesta típica a {How are you?}: {I am fine.}'],
   ['too', 'también', 'adv', 'Va al final: {I am a student too.}'],
 
+  // ───────── Unidad 2 · Personas y cosas ─────────
+  // u2l1
+  ['an', 'un, una', 'det', 'Igual que **a**, pero antes de sonido de vocal: {an apple}, {an engineer}.'],
+  ['engineer', 'ingeniero, ingeniera', 'n'],
+  ['apple', 'manzana', 'n'],
+  ['boy', 'niño, chico', 'n'],
+  ['baby', 'bebé', 'n', 'Plural: **babies** (la y cambia a ies).'],
+  ['man', 'hombre', 'n', 'Plural irregular: **men**.'],
+  ['woman', 'mujer', 'n', 'Plural irregular: **women**, que se pronuncia «uímin».'],
+  ['child', 'niño, niña', 'n', 'Plural irregular: **children**.'],
+  // u2l1 (later)
+  ['girl', 'niña, chica', 'n'],
+  ['egg', 'huevo', 'n'],
+  ['people', 'personas, gente', 'n', 'Es plural: {people are}, nunca «people is».'],
+  // u2l2
+  ['this', 'este, esta, esto', 'det', 'Para algo cercano. Plural: **these**.'],
+  ['that', 'ese, esa, eso; aquel', 'det', 'Para algo lejano. Plural: **those**. {that is} se contrae: {that\'s}.'],
+  ['these', 'estos, estas', 'det'],
+  ['those', 'esos, esas; aquellos', 'det'],
+  ['the', 'el, la, los, las', 'det', 'No cambia con el género ni con el número: {the book}, {the books}.'],
+  ['pen', 'bolígrafo, lápiz pasta', 'n'],
+  ['bag', 'bolso, bolsa, mochila', 'n'],
+  ['phone', 'teléfono, celular', 'n'],
+  // u2l2 (later)
+  ['table', 'mesa', 'n'],
+  ['chair', 'silla', 'n'],
+  ['door', 'puerta', 'n'],
+  // u2l3
+  ['my', 'mi, mis', 'det'],
+  ['your', 'tu, tus; su, sus (de usted o ustedes)', 'det', 'No confundir con **you\'re** (= you are), que suena igual.'],
+  ['his', 'su, sus (de él)', 'det'],
+  ['her', 'su, sus (de ella)', 'det', 'También es «la, le, ella» después de un verbo, como verás más adelante.'],
+  ['our', 'nuestro, nuestra, nuestros', 'det'],
+  ['their', 'su, sus (de ellos o ellas)', 'det', 'No confundir con **they\'re** (= they are) ni con **there** (allí): suenan igual.'],
+  ['name', 'nombre', 'n', '{My name is Ana.} = «Me llamo Ana».'],
+  // u2l3 (later)
+  ['its', 'su, sus (de una cosa o un animal)', 'det', 'Sin apóstrofo. **it\'s** con apóstrofo es «it is».'],
+  ['house', 'casa', 'n'],
+  ['car', 'auto', 'n'],
+  // u2l4
+  ['mother', 'madre, mamá', 'n'],
+  ['father', 'padre, papá', 'n'],
+  ['brother', 'hermano', 'n'],
+  ['sister', 'hermana', 'n'],
+  ['family', 'familia', 'n', 'Va con **is**: {My family is from Chile.}'],
+  // u2l4 (later)
+  ['son', 'hijo', 'n'],
+  ['daughter', 'hija', 'n'],
+  ['parents', 'padres (papá y mamá)', 'n', 'No es «parientes»: {my parents} = mis papás.'],
+
   // ───────── Nombres propios (siempre cuentan como conocidos) ─────────
   ['Ana', 'Ana', 'name'],
   ['Lucía', 'Lucía', 'name'],
@@ -71,4 +121,9 @@ export const VOCAB = [
   ['England', 'Inglaterra', 'name'],
   ['London', 'Londres', 'name'],
   ['Santiago', 'Santiago', 'name'],
+  ['Carmen', 'Carmen', 'name'],
+  ['Luis', 'Luis', 'name'],
+  ['Pedro', 'Pedro', 'name'],
+  ['Sofía', 'Sofía', 'name'],
+  ['Max', 'Max', 'name'],
 ];

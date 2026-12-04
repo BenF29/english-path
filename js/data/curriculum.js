@@ -30,6 +30,32 @@ export const UNITS = [
         goal: 'Pregunta y responde: de dónde eres, cómo estás, qué es algo.' },
     ],
   },
+  {
+    id: 'u2', title: 'Personas y cosas',
+    sub: 'Nombra personas y cosas, señala lo que está cerca o lejos, y di de quién es.',
+    lessons: [
+      { id: 'u2l1', title: 'A, an y el plural',
+        words: ['an', 'engineer', 'apple', 'boy', 'baby', 'man', 'woman', 'child'],
+        later: ['girl', 'egg', 'people'],
+        grammar: ['**an** antes de sonido de vocal: {an apple}, {an engineer}', 'Plural con **-s**, **-es** o **-ies**: {books}, {babies}', 'Irregulares: {men=man:plural}, {women=woman:plural}, {children=child:plural}', 'En plural no va **a**: {They are students.}'],
+        goal: 'Di qué es algo o alguien, en singular y en plural.' },
+      { id: 'u2l2', title: 'This, that, these, those',
+        words: ['this', 'that', 'these', 'those', 'the', 'pen', 'bag', 'phone'],
+        later: ['table', 'chair', 'door'],
+        grammar: ['**this** / **these**: cerca · **that** / **those**: lejos', '{This is} en singular, {These are} en plural', '**the** = el, la, los, las: no cambia nunca'],
+        goal: 'Señala cosas cercanas y lejanas, y pregunta qué son.' },
+      { id: 'u2l3', title: 'Mi, tu, su',
+        words: ['my', 'your', 'his', 'her', 'our', 'their', 'name'],
+        later: ['its', 'house', 'car'],
+        grammar: ['I → **my** · you → **your** · he → **his** · she → **her** · we → **our** · they → **their**', '**his** (de él) y **her** (de ella): en inglés se nota de quién es', '{My name is Ana.} · {What is your name?}'],
+        goal: 'Di cómo te llamas y de quién son las cosas.' },
+      { id: 'u2l4', title: "El 's y la familia",
+        words: ['mother', 'father', 'brother', 'sister', 'family'],
+        later: ['son', 'daughter', 'parents'],
+        grammar: ["Dueño + **'s** + cosa: {Ana's book} = el libro de Ana", "Sin **the** delante: {Tom's dog}, no «the Tom's dog»", "{He's} = he is · {Ana's book} = de Ana: lo distingue lo que viene después"],
+        goal: 'Presenta a tu familia y di de quién es cada cosa.' },
+    ],
+  },
 ];
 
 export const LESSONS = UNITS.flatMap(u => u.lessons.map(l => ({ ...l, unit: u.id })));

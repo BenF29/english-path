@@ -122,7 +122,7 @@ test("can't y won't se expanden a can not y will not", () => {
 
 test('una palabra desconocida queda sin entrada aunque parezca una forma', () => {
   assert.equal(tokenize('pilots')[0].entry, null);
-  assert.equal(tokenize('its')[0].entry, null);
+  assert.equal(tokenize('shes')[0].entry, null);
   const [t] = tokenize("we've");
   assert.equal(t.label, 'contracción de we have');
   assert.deepEqual(tokEntries(t).map(e => e.id), ['we']);
