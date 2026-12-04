@@ -135,6 +135,7 @@ export const VOCAB = [
   ['music', 'música', 'n'],
   ['soccer', 'fútbol', 'n', 'En inglés británico es **football**.'],
   ['sport', 'deporte', 'n'],
+  ['class', 'clase', 'n', 'Plural: **classes**.'],
   // u3l3
   ['do', 'hacer; (auxiliar de preguntas y negativos)', 'v', 'Como auxiliar no se traduce: {I do not know.} = «No sé».'],
   ['does', 'hace; (auxiliar con he, she, it)', 'v', 'Forma de **do** con **he**, **she** e **it**. Se pronuncia «dás».'],
@@ -149,7 +150,7 @@ export const VOCAB = [
   ['tea', 'té', 'n'],
   ['water', 'agua', 'n'],
   ['eat', 'comer', 'v'],
-  ['food', 'comida', 'n', 'Incontable: {The food is good.}'],
+  ['food', 'comida, alimentos', 'n', 'Incontable: {The food is good.}'],
   // u3l4
   ['job', 'trabajo, pega', 'n'],
   ['office', 'oficina', 'n'],
@@ -162,7 +163,8 @@ export const VOCAB = [
   ['thank', 'agradecer', 'v', '{Thank you.} = Gracias.'],
   ['please', 'por favor', 'exp'],
   ['sorry', 'perdón, lo siento', 'exp'],
-  ['hi', 'hola (informal)', 'exp'],
+  ['hi', 'hola, buenas', 'exp', 'Más informal que **hello**.'],
+  ['oh', 'ah, oh', 'exp'],
 
   // ───────── Unidad 4 · Números y tiempo ─────────
   // u4l1
@@ -213,6 +215,7 @@ export const VOCAB = [
   // u4l3 (later)
   ['night', 'noche', 'n', '{at night} = de noche · {Good night.} = buenas noches (al despedirse).'],
   ['hour', 'hora (60 minutos)', 'n', 'La h no suena: «áuer».'],
+  ['minute', 'minuto', 'n'],
   // u4l4
   ['Monday', 'lunes', 'n'],
   ['Tuesday', 'martes', 'n'],
@@ -242,6 +245,8 @@ export const VOCAB = [
   ['birthday', 'cumpleaños', 'n'],
   // u4l5 (later)
   ['vacation', 'vacaciones', 'n', 'En singular: {on vacation} = de vacaciones. En el Reino Unido, **holiday**.'],
+  ['summer', 'verano', 'n', 'En Chile el verano es en enero; en Estados Unidos, en julio.'],
+  ['winter', 'invierno', 'n'],
   // u4l6
   ['always', 'siempre', 'adv'],
   ['usually', 'normalmente, por lo general', 'adv'],
@@ -337,6 +342,8 @@ export const VOCAB = [
   ['sure', 'claro; seguro', 'adj', '{Sure!} = ¡Claro!'],
   ['course', 'curso', 'n', '{of course} = por supuesto, claro.'],
   ['problem', 'problema', 'n', '{No problem.} = No hay problema.'],
+  ['OK', 'bueno, ya, está bien', 'exp', 'Se escribe **OK** u **okay**.'],
+  ['thanks', 'gracias', 'exp', 'Más informal que **thank you**.'],
   // u6l3
   ["let's", 'vamos a…, hagamos…', 'exp', "{Let's go!} = ¡Vamos! · {Let's eat.} = Comamos."],
   ['be', 'ser, estar (forma base)', 'v', 'Forma base de **am**, **is**, **are**: {Be here at nine.} · {I can be late.}'],
@@ -350,6 +357,7 @@ export const VOCAB = [
   // u6l3 (later)
   ['listen', 'escuchar', 'v', '{listen to} = escuchar algo. La t no suena.'],
   ['again', 'otra vez, de nuevo', 'adv'],
+  ['put', 'poner', 'v', 'Pasado: **put** (igual).'],
 
   // ───────── Unidad 7 · Ahora mismo ─────────
   // u7l1
@@ -404,6 +412,8 @@ export const VOCAB = [
   ['milk', 'leche', 'n'],
   ['sugar', 'azúcar', 'n'],
   ['juice', 'jugo', 'n'],
+  ['something', 'algo', 'pron', 'En preguntas y negativos se usa **anything**.'],
+  ['anything', 'algo (en preguntas); nada (con not)', 'pron', '{Do you need anything?} · {I don\'t need anything.}'],
   // u8l2
   ['much', 'mucho, mucha', 'det', 'Con incontables, sobre todo en preguntas y negativos: {How much water?}'],
   ['lot', 'montón', 'n', '{a lot of} = mucho, muchos: sirve con todo.'],
@@ -456,6 +466,9 @@ export const VOCAB = [
   // u9l2 (later)
   ['say', 'decir', 'v', 'Sin la persona: {say hello}, {say yes}. Con la persona se usa **tell**.'],
   ['about', 'sobre, acerca de', 'prep', '{talk about} = hablar de.'],
+  ['also', 'también', 'adv', 'Va antes del verbo: {I also like tea.} Al final de la oración se usa **too**.'],
+  ['message', 'mensaje', 'n'],
+  ['email', 'correo electrónico', 'n'],
   // u9l3
   ['learn', 'aprender', 'v'],
   ['travel', 'viajar', 'v'],
@@ -677,6 +690,7 @@ export const VOCAB = [
   ['noisy', 'ruidoso', 'adj'],
   // u14l3 (later)
   ['dirty', 'sucio', 'adj'],
+  ['other', 'otro, otra', 'det', '{the other book} = el otro libro. «Otro más» es **another**.'],
 
   // ───────── Unidad 15 · Obligación y consejo ─────────
   // u15l1
@@ -691,6 +705,7 @@ export const VOCAB = [
   // u15l1 (later)
   ['trash', 'basura', 'n', '{take out the trash} = sacar la basura. En el Reino Unido, **rubbish**.'],
   ['shower', 'ducha', 'n', '{take a shower} = ducharse.'],
+  ['important', 'importante', 'adj'],
   // u15l2
   ['must', 'deber, tener que (obligación)', 'v', "Negativo: **mustn't** = está prohibido. La t de mustn't no suena: «másent»."],
   ['sign', 'letrero; firmar', 'n', 'La g no suena: «sáin».'],
