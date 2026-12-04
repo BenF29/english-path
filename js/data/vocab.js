@@ -19,8 +19,8 @@ export const VOCAB = [
   ['student', 'estudiante', 'n'],
   ['teacher', 'profesor, profesora', 'n'],
   ['doctor', 'médico, médica', 'n'],
-  // u1l1 (later)
   ['hello', 'hola', 'exp'],
+  // u1l1 (later)
   ['goodbye', 'adiós', 'exp'],
   ['yes', 'sí', 'exp'],
   ['no', 'no (como respuesta)', 'exp', 'Para responder. Para negar un verbo se usa **not**: {I am not tired.}'],
@@ -33,8 +33,8 @@ export const VOCAB = [
   ['is', 'es, está', 'v', 'Forma de **to be** con **he**, **she** e **it**.'],
   ['from', 'de (origen)', 'prep', '{I am from Chile.} = «Soy de Chile».'],
   ['friend', 'amigo, amiga', 'n'],
-  // u1l2 (later)
   ['cat', 'gato', 'n'],
+  // u1l2 (later)
   ['dog', 'perro', 'n'],
   ['book', 'libro', 'n'],
   ['and', 'y', 'conj'],
