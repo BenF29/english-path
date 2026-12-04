@@ -60,19 +60,21 @@ test('revisa también las opciones en inglés, los diálogos y las contracciones
   ]);
   assert.ok(has(r, /#\d+ \(mc\).*«She» no enseñada/), r.errors.join('\n'));
   assert.ok(has(r, /#\d+ \(dialog\).*«We» no enseñada/), r.errors.join('\n'));
-  const c = withSteps('u1l3', [{ t: 'dictation', en: "We've a cat.", es: '…' }]);
-  assert.ok(has(c, /«We've» no está en el diccionario/), c.errors.join('\n'));
+  const c = withSteps('u1l3', [{ t: 'dictation', en: "Zed'll be a cat.", es: '…' }]);
+  assert.ok(has(c, /«Zed'll» no está en el diccionario/), c.errors.join('\n'));
 });
 
+// Las lecciones aún sin pasos también avisan; aquí solo importan los avisos de las lecturas
+const readingWarns = r => r.warns.filter(w => !/sin pasos escritos/.test(w));
 const reading = (after, sents, questions = [], id = 'rx') => ({ id, level: 1, title: 'x', es: 'x', after, paras: [sents.map(s => [s, '…'])], questions });
 
 test('una lectura conoce lo enseñado hasta after (también las later), no lo de la lección siguiente', () => {
   const ok = validate({ READINGS: [reading('u1l2', ['A dog and a book.']), reading('u1l3', ["I'm busy."], [], 'ry')] });
-  assert.deepEqual([ok.errors, ok.warns], [[], []]);
+  assert.deepEqual([ok.errors, readingWarns(ok)], [[], []]);
   const hard = validate({ READINGS: [reading('u1l1', ['She is a doctor.'])] });
-  assert.deepEqual(hard.warns, ['! rx: solo 50 % de palabras conocidas tras u1l1: She, is']);
+  assert.deepEqual(readingWarns(hard), ['! rx: solo 50 % de palabras conocidas tras u1l1: She, is']);
   const edge = validate({ READINGS: [reading('u1l2', ['Ana is a teacher and Tom is a doctor. Sad!'])] });
-  assert.deepEqual(edge.warns, []);
+  assert.deepEqual(readingWarns(edge), []);
 });
 
 test('las evidencias van de 0 a la última oración', () => {
