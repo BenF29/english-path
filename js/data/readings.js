@@ -1,4 +1,20 @@
 // Lecturas graduadas. Formato: docs/FORMATO.md.
+// Las de las unidades 1 y 2 están aquí; desde la 3, en readings/uN.js.
+import u3 from './readings/u3.js';
+import u4 from './readings/u4.js';
+import u5 from './readings/u5.js';
+import u6 from './readings/u6.js';
+import u7 from './readings/u7.js';
+import u8 from './readings/u8.js';
+import u9 from './readings/u9.js';
+import u10 from './readings/u10.js';
+import u11 from './readings/u11.js';
+import u12 from './readings/u12.js';
+import u13 from './readings/u13.js';
+import u14 from './readings/u14.js';
+import u15 from './readings/u15.js';
+import u16 from './readings/u16.js';
+
 export default [
   {
     id: 'r01', level: 1, title: 'Ana and Tom', es: 'Ana y Tom', after: 'u1l4', topic: 'presentación',
@@ -31,4 +47,5 @@ export default [
       { t: 'text', q: '¿Cómo se dice «nuestra casa» en el texto?', accept: ['our house'], why: '{And that is our house.}', ev: 9 },
     ],
   },
+  ...u3, ...u4, ...u5, ...u6, ...u7, ...u8, ...u9, ...u10, ...u11, ...u12, ...u13, ...u14, ...u15, ...u16,
 ];
