@@ -171,3 +171,15 @@ test('audioKey es estable y distingue la voz', () => {
   assert.notEqual(audioKey('Hello!', 'f'), audioKey('Hello!', 'm'));
   assert.match(audioKey('Hello!'), /^[0-9a-z]+$/);
 });
+
+test('un número compuesto con guion se lee por sus partes', () => {
+  const [t] = tokenize('twenty-one');
+  assert.deepEqual(tokEntries(t).map(e => e.id), ['twenty', 'one']);
+  assert.equal(tokenize('twenty-zzz')[0].entry, null);
+  assert.equal(tokEntries(tokenize('twenty-zzz')[0]).length, 1);
+});
+
+test('los personajes masculinos nuevos hablan con la voz de hombre', () => {
+  for (const who of ['Jack', 'Ben', 'Mateo', 'Daniel']) assert.equal(voiceOf(who), 'm', who);
+  assert.equal(voiceOf('Mia'), 'f');
+});

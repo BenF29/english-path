@@ -73,6 +73,7 @@ function annotations(raw) {
 
 // Entrada de una palabra que no está tal cual en el diccionario: contracción, posesivo o forma regular
 function formOf(word) {
+  if (/^[^-]+(-[^-]+)+$/.test(word)) return { parts: word.split('-').map(lookup), label: '' };   // twenty-one
   const parts = splitContraction(word);
   if (parts) return { parts: parts.map(lookup), label: `contracción de ${parts.map(p => lookup(p)?.w || p).join(' ')}` };
   if (word.toLowerCase().endsWith("'s")) return { entry: lookup(word.slice(0, -2)), label: 'posesivo' };
@@ -131,7 +132,7 @@ export function audioKey(text, voice = 'f') {
 
 // ───── Voces ─────
 // Personajes con voz masculina en los diálogos
-export const MALE = new Set(['Tom', 'Diego', 'Sam', 'Mr. Brown']);
+export const MALE = new Set(['Tom', 'Diego', 'Sam', 'Mr. Brown', 'Luis', 'Pedro', 'Max', 'Jack', 'Ben', 'Mateo', 'Daniel']);
 export const voiceOf = who => MALE.has(who) ? 'm' : 'f';
 // Las palabras sueltas usan siempre la voz principal; las oraciones se reparten entre las dos
 // (escuchar a varios hablantes entrena mejor el oído). Cada lectura tiene un solo narrador.
