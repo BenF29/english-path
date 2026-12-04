@@ -26,8 +26,9 @@ Study happens in short sessions (a lesson is 15–20 minutes, split into parts o
 
 - Static site: plain HTML, CSS and JavaScript modules, no dependencies and no build step. Content lives in `js/data/` and is checked by `tools/validate.mjs`.
 - Screens: profile picker, path (units and lessons), lesson player, unit test, review (vocabulary and grammar), readings list and reader, my words, profile and settings, method.
-- Unit 1 (the verb *to be*, four lessons) and one reading exist; more units are planned.
-- Speech uses the browser's speech synthesis; pre-generated audio is an open decision.
+- Units 1 and 2 (the verb *to be*; people and things) and two readings exist. The plan to A2 is in `docs/PLAN.md`.
+- Speech uses the browser's speech synthesis for now; pre-generated Kokoro audio is decided, with the voices still to be picked by the owner.
+- Published on GitHub Pages: https://benf29.github.io/english-path/
 
 ## Brand Commitments
 
