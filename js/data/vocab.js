@@ -485,6 +485,7 @@ export const VOCAB = [
   ['fun', 'divertido; diversión', 'adj'],
   ['bad', 'malo', 'adj'],
   // u10l2
+  ['when', 'cuando', 'conj', 'Sin tilde, sin pregunta: une dos partes de la oración. {When=when-conj I was young, I lived in Lima.}', 'when-conj'],
   ['born', 'nacido', 'adj', '{I was born in 1998.} = Nací en 1998.'],
   ['young', 'joven', 'adj'],
   ['grandmother', 'abuela', 'n'],
@@ -590,7 +591,6 @@ export const VOCAB = [
   ['arm', 'brazo', 'n'],
   // u12l3
   ['while', 'mientras', 'conj'],
-  ['when', 'cuando', 'conj', 'Sin tilde, sin pregunta: une dos partes de la oración. {When I arrived, she was sleeping.}', 'when-conj'],
   ['leave', 'salir, irse; dejar', 'v', '{leave home} = salir de la casa.'],
   ['left', 'salí, se fue; dejé', 'v', 'Pasado y participio de **leave**. También es «izquierda».', 'left-past'],
   ['accident', 'accidente', 'n'],

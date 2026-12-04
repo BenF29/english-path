@@ -124,7 +124,7 @@ export default {
   u12l3: [
     { t: 'part', title: 'La regla' },
     { t: 'teach', title: 'When: la acción que interrumpe',
-      body: 'Una historia mezcla una acción **larga** (el fondo) y una **corta** que la interrumpe:\nlarga: pasado continuo · corta: pasado simple\n{I was cooking when=when-conj the phone rang.}\n\n**when** (cuando) va con la acción **corta**. Es igual que en español: «estaba cocinando **cuando** sonó el teléfono».\n\n**when** ya lo conoces como pregunta (¿cuándo?). Sin signo de pregunta, es «cuando», como en español.',
+      body: 'Una historia mezcla una acción **larga** (el fondo) y una **corta** que la interrumpe:\nlarga: pasado continuo · corta: pasado simple\n{I was cooking when=when-conj the phone rang.}\n\n**when** (cuando) va con la acción **corta**. Es igual que en español: «estaba cocinando **cuando** sonó el teléfono».\n\nYa lo viste en {When=when-conj I was young…}: sin signo de pregunta, **when** es «cuando», como en español.',
       ex: [['I was cooking when=when-conj the phone rang.', 'Estaba cocinando cuando sonó el teléfono.'], ['We were sleeping when=when-conj we heard a noise.', 'Estábamos durmiendo cuando oímos un ruido.']] },
     { t: 'teach', title: 'While: la acción larga',
       body: '**while** (mientras) va con la acción **larga**, en pasado continuo:\n{While I was walking home, I saw Tom.} = mientras caminaba a la casa, vi a Tom.\n\nCon la acción larga también se puede usar **when**, pero **while** es lo más claro. Con la acción corta, **solo when**: «I was cooking while the phone rang» está mal.\n\nSi la oración **empieza** con when o while, va coma: {When=when-conj she arrived, we were eating.}',
