@@ -2,9 +2,8 @@
 
 import { LESSONS, UNITS, LESSON_INDEX } from './data/curriculum.js';
 import { lookup, ENTRIES } from './dict.js';
-import { splitKana } from './data/kana.js';
 
-const KEY = 'michi:v1';
+const KEY = 'path-en:v1';
 const DAY = 86400000;
 // Intervalos del sistema de repetición espaciada (días) por "caja" (Leitner expandido)
 export const SRS_DAYS = [0, 1, 3, 7, 16, 35, 80, 180];
@@ -16,8 +15,8 @@ function defaults(name, avatar) {
     id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     name, avatar: avatar || '🦊', created: Date.now(),
     xp: 0, streak: { n: 0, last: null }, days: {},
-    lessons: {}, tests: {}, words: {}, kana: {}, kanji: {}, readings: {}, exams: [], examSeen: {},
-    settings: { furigana: 'auto', spacing: true, romaji: true, rate: 0.85, sound: true, goal: 50, unlockAll: false, readMode: 'read', uiJp: true, timer: true },
+    lessons: {}, tests: {}, words: {}, readings: {},
+    settings: { rate: 0.9, sound: true, goal: 50, unlockAll: false, readMode: 'read', uiEn: true, timer: true },
   };
 }
 
@@ -92,8 +91,6 @@ export function isKnown(id) {
   const e = ENTRIES[id]; if (!e) return false;
   return e.pos === 'name' || !!me()?.words[id];
 }
-export const knownKanji = () => new Set(Object.keys(me()?.kanji || {}));
-export const knownKana = () => new Set(Object.keys(me()?.kana || {}));
 
 // fresh: palabra que no se vio en la lección; el repaso la presenta con su tarjeta antes de preguntarla
 function learnWord(id, src, fresh = false) {
@@ -104,11 +101,9 @@ function learnWord(id, src, fresh = false) {
 export function addWordToReview(id, src = 'lectura') { if (learnWord(id, src)) emit(); }
 export function removeWord(id) { const p = me(); if (p) { delete p.words[id]; emit(); } }
 
-function learnLessonContent(l, p) {
+function learnLessonContent(l) {
   for (const w of l.words || []) { const e = lookup(w); if (e) learnWord(e.id, l.id); }
   for (const w of l.later || []) { const e = lookup(w); if (e) learnWord(e.id, l.id, true); }
-  for (const k of splitKana(l.kana || '')) p.kana[k] = 1;
-  for (const k of l.kanji || '') p.kanji[k] = 1;
 }
 
 // ───── Lecciones ─────
@@ -117,7 +112,7 @@ export function completeLesson(id, acc) {
   const p = me(); const l = LESSONS[LESSON_INDEX[id]]; if (!p || !l) return;
   const prev = p.lessons[id];
   p.lessons[id] = { done: true, acc: Math.max(acc, prev?.acc || 0), at: Date.now(), n: (prev?.n || 0) + 1 };
-  learnLessonContent(l, p);
+  learnLessonContent(l);
   emit();
 }
 export function isUnlocked(id) {
@@ -136,7 +131,7 @@ export function passUnitTest(unitId, acc) {
   for (const u of UNITS.slice(0, ui + 1)) {
     for (const l of u.lessons) {
       if (!p.lessons[l.id]?.done) p.lessons[l.id] = { done: true, acc, at: Date.now(), n: 0, skipped: true };
-      learnLessonContent(l, p);
+      learnLessonContent(l);
     }
   }
   p.tests[unitId] = { acc, at: Date.now() };
@@ -146,7 +141,7 @@ export function passUnitTest(unitId, acc) {
 // ───── Avance a mitad de lección o prueba ─────
 // Va en su propia clave para no inflar el código de exportación del perfil.
 // shortcut: las claves de un perfil borrado quedan huérfanas; limpiar si el almacenamiento se llena.
-const runKey = k => `michi:run:${db.current}:${k}`;
+const runKey = k => `path-en:run:${db.current}:${k}`;
 export function saveRun(k, data) { try { localStorage.setItem(runKey(k), JSON.stringify(data)); } catch { /* sin almacenamiento */ } }
 export function loadRun(k) { try { return JSON.parse(localStorage.getItem(runKey(k))); } catch { return null; } }
 export function clearRun(k) { try { localStorage.removeItem(runKey(k)); } catch { /* sin almacenamiento */ } }
@@ -180,18 +175,5 @@ export function saveReading(id, score, total, listened = false) {
   const prev = p.readings[id];
   p.readings[id] = { best: Math.max(score, prev?.best || 0), total, at: Date.now(), tries: (prev?.tries || 0) + 1,
     listened: !!prev?.listened || (listened && score === total) };
-  emit();
-}
-
-// ───── Simulacro ─────
-export const exams = () => me()?.exams || [];
-export const examSeen = () => me()?.examSeen || {};
-// Guarda el resultado y cuenta los ítems vistos (los próximos simulacros prefieren los menos vistos)
-export function saveExam(result, ids) {
-  const p = me(); if (!p) return;
-  (p.exams ||= []).push(result);
-  if (p.exams.length > 50) p.exams = p.exams.slice(-50);
-  p.examSeen ||= {};
-  for (const id of ids) p.examSeen[id] = (p.examSeen[id] || 0) + 1;
   emit();
 }

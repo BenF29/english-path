@@ -2,19 +2,14 @@
 
 import READINGS from './data/readings.js';
 import { LESSONS, LESSON_INDEX } from './data/curriculum.js';
-import { tokenize, checkAnswer, answerDiff, readingVoice } from './dict.js';
+import { tokenize, tokEntries, checkAnswer, answerDiff, readingVoice } from './dict.js';
 import * as S from './state.js';
 import { speak, stopSpeaking } from './tts.js';
-import { esc, diffHtml, $, $$, jp, rich, spoken, sfx, confetti, romajiToHira, toast, esHint } from './ui.js';
+import { esc, diffHtml, $, $$, en, rich, spoken, sfx, confetti, toast, esHint } from './ui.js';
 import { t } from './uitext.js';
 
 export const LEVELS = {
-  1: { name: 'Primeras lecturas', hint: 'tras «Primeros pasos»', color: '#1971c2' },
-  2: { name: 'Principiante', hint: 'tras «Verbos»', color: '#7048e8' },
-  3: { name: 'Básico', hint: 'tras «Lugares, cosas y personas»', color: '#0c8599' },
-  4: { name: 'Pre-intermedio', hint: 'tras «Hablar con naturalidad»', color: '#9c36b5' },
-  5: { name: 'Intermedio', hint: 'con vocabulario fuera del camino', color: '#e8590c' },
-  6: { name: 'N5', hint: 'tras las unidades 10–15, como el 読解 del examen', color: '#2b8a3e' },
+  1: { name: 'Primeras lecturas', hint: 'tras «El verbo to be»', color: '#1971c2' },
 };
 
 export const allReadings = () => READINGS;
@@ -25,8 +20,10 @@ export function coverage(r) {
   for (const [j] of r.paras.flat()) for (const t of tokenize(j)) {
     if (t.punct) continue;
     total++;
-    if (!t.entry) continue;
-    if (S.isKnown(t.entry.id)) ok++; else unknown.set(t.entry.id, t.entry);
+    const es = tokEntries(t);
+    if (!es.length) continue;
+    if (es.every(e => S.isKnown(e.id))) ok++;
+    es.filter(e => !S.isKnown(e.id)).forEach(e => unknown.set(e.id, e));
   }
   return { pct: total ? Math.round(100 * ok / total) : 0, total, unknown: [...unknown.values()] };
 }
@@ -36,7 +33,7 @@ export function renderList(root) {
   for (const r of READINGS) (byLevel[r.level] ||= []).push(r);
   const recs = READINGS.map(r => [r, coverage(r)]).filter(([r, c]) => !S.me()?.readings[r.id] && c.pct >= 90);
   root.innerHTML = `<section class="page">
-    <h1>読 ${t('nav.lecturas')}</h1>
+    <h1>📖 ${t('nav.lecturas')}</h1>
     <p class="lead">Textos graduados para practicar comprensión. El porcentaje indica cuántas palabras del texto ya conoces: con <b>más de 90 %</b> la lectura es cómoda y aprendes las palabras nuevas por contexto.</p>
     ${recs.length ? `<div class="callout">✨ Tienes <b>${recs.length}</b> lectura${recs.length > 1 ? 's' : ''} lista${recs.length > 1 ? 's' : ''} para ti.</div>` : `<div class="callout muted">Avanza en el camino para desbloquear más vocabulario: las lecturas se vuelven comprensibles a medida que aprendes.</div>`}
     ${Object.keys(byLevel).sort().map(lv => `
@@ -53,7 +50,7 @@ function card(r) {
   const badge = done ? `<span class="tag ok">${done.listened ? '🎧' : '✓'} ${done.best}/${done.total}</span>` : c.pct >= 90 ? '<span class="tag rec">Recomendada</span>' : c.pct < 75 ? '<span class="tag">Desafiante</span>' : '';
   return `<a class="rcard ${cls}" href="#/lectura/${r.id}">
     <div class="rc-top"><span class="rc-topic">${esc(r.topic || '')}</span>${badge}</div>
-    <div class="rc-title">${jp(r.title, { plain: true })}</div>
+    <div class="rc-title">${en(r.title, { plain: true })}</div>
     <div class="rc-es">${esc(r.es || '')}</div>
     <div class="meter" title="Palabras que conoces"><i style="width:${c.pct}%"></i></div>
     <div class="rc-foot"><span>${c.pct}% conocidas</span><span>${n} oraciones · ${r.questions.length} preguntas</span></div>
@@ -73,7 +70,7 @@ export function renderReading(root, id) {
     <a class="back" href="#/lecturas">← Lecturas</a>
     <div class="r-head">
       <span class="tag" style="--c:${LEVELS[r.level]?.color}">Nivel ${r.level}</span> <span class="muted">${esc(r.topic || '')}</span>
-      <h1>${jp(r.title)}</h1><div class="muted">${esc(r.es || '')}</div>
+      <h1>${en(r.title)}</h1><div class="muted">${esc(r.es || '')}</div>
     </div>
     <div class="seg" role="tablist" aria-label="Modo">
       <button role="tab" data-mode="read" class="${listen ? '' : 'on'}">📖 Leer</button>
@@ -94,15 +91,14 @@ export function renderReading(root, id) {
       ${listen ? '' : `<button class="btn sm ghost" id="playAll">▶ ${t('r.listen')}</button>`}
       <label class="sw"><input type="checkbox" id="trT"> Traducción</label>
       <label class="sw"><input type="checkbox" id="newT" checked> Resaltar palabras nuevas</label>
-      <select id="furi" aria-label="Furigana"><option value="auto">Furigana: nuevas y última lección</option><option value="always">Furigana: siempre</option><option value="never">Furigana: nunca</option></select>
     </div>
     <div class="cov"><div class="meter"><i style="width:${c.pct}%"></i></div><span>Conoces el <b>${c.pct}%</b> de las palabras${c.unknown.length ? ` · ${c.unknown.length} nuevas (subrayadas)` : ''}</span></div>
     <article class="text marknew${listen ? ' veiled' : ''}">
       ${listen ? '<div class="veil"><p>El texto está oculto para practicar la escucha.</p><button class="btn sm" id="reveal">Mostrar texto</button></div>' : ''}
-      ${r.paras.map(p => `<p>${p.map(([j, es]) => `<span class="sent" data-g="${gi++}"><span class="sj">${jp(j, { mark: 'known' })}</span><button class="sp-say" data-say="${esc(spoken(j))}" data-voice="${readingVoice(r.id)}" aria-label="Escuchar oración">🔈</button><span class="str">${rich(es)}</span></span>`).join(' ')}</p>`).join('')}
+      ${r.paras.map(p => `<p>${p.map(([j, es]) => `<span class="sent" data-g="${gi++}"><span class="sj">${en(j, { mark: 'known' })}</span><button class="sp-say" data-say="${esc(spoken(j))}" data-voice="${readingVoice(r.id)}" aria-label="Escuchar oración">🔈</button><span class="str">${rich(es)}</span></span>`).join(' ')}</p>`).join('')}
     </article>
     ${c.unknown.length ? `<details class="newwords"><summary>Palabras nuevas en este texto (${c.unknown.length})</summary>
-      <div class="nwlist">${c.unknown.map(e => `<div class="nw">${jp(`${e.w}=${e.id}`)} <span class="muted">${esc(e.r)}</span> — ${esc(e.es)}</div>`).join('')}</div>
+      <div class="nwlist">${c.unknown.map(e => `<div class="nw">${en(`${e.w}=${e.id}`)} — ${esc(e.es)}</div>`).join('')}</div>
       <button class="btn sm" id="addAll">+ Añadir todas a mi repaso</button></details>` : ''}
     <section class="questions">
       <h2>${t('r.questions')}</h2>
@@ -113,9 +109,6 @@ export function renderReading(root, id) {
   </section>`;
 
   const text = $('.text', root);
-  const furi = $('#furi', root);
-  furi.value = S.settings().furigana;
-  furi.onchange = () => { S.setSetting('furigana', furi.value); renderReading(root, id); };
   $('#trT', root).onchange = ev => text.classList.toggle('showtr', ev.target.checked);
   $('#newT', root).onchange = ev => text.classList.toggle('marknew', ev.target.checked);
   $$('.seg button', root).forEach(b => b.onclick = () => { stopSpeaking(); S.setSetting('readMode', b.dataset.mode); renderReading(root, id); });
@@ -176,7 +169,7 @@ export function renderReading(root, id) {
     let sel = null;
     $$('.ro', box).forEach(o => o.onclick = () => { if (results[i] !== null) return; $$('.ro', box).forEach(x => x.classList.remove('sel')); o.classList.add('sel'); sel = o.dataset.v; btn.disabled = false; });
     const inp = $('input', box);
-    if (inp) inp.oninput = () => { btn.disabled = !inp.value.trim(); const v = inp.value.trim(); $('.conv', box).textContent = /^[a-z' -]+$/i.test(v) ? '→ ' + romajiToHira(v) : ''; };
+    if (inp) inp.oninput = () => { btn.disabled = !inp.value.trim(); };
     btn.onclick = () => {
       if (results[i] !== null) return;
       let ok;
@@ -193,7 +186,7 @@ export function renderReading(root, id) {
       });
       if (inp) inp.disabled = true;
       btn.remove();
-      $('.rfb', box).innerHTML = `<b>${ok ? '✓ ¡Correcto!' : '✗ No es correcto.'}</b> ${q.t === 'text' && !ok ? `Respuesta aceptada: <span lang="ja">${esc(q.accept[0])}</span>. ${diffHtml(answerDiff(inp.value, q.accept))} ` : ''}${rich(q.why || '')}
+      $('.rfb', box).innerHTML = `<b>${ok ? '✓ ¡Correcto!' : '✗ No es correcto.'}</b> ${q.t === 'text' && !ok ? `Respuesta aceptada: <span lang="en">${esc(q.accept[0])}</span>. ${diffHtml(answerDiff(inp.value, q.accept))} ` : ''}${rich(q.why || '')}
         ${q.ev !== undefined ? `${listen ? '<button class="btn sm ghost play-ev">🔊 Escuchar la parte clave</button>' : ''}<button class="btn sm ghost show-ev">Ver en el texto</button>` : ''}`;
       $('.show-ev', box)?.addEventListener('click', () => { reveal(); highlight(q.ev, true); });
       $('.play-ev', box)?.addEventListener('click', () => playEv(q.ev));
@@ -217,7 +210,7 @@ export function renderReading(root, id) {
     if (perfect) confetti();
     sfx('done');
     const nextR = READINGS.filter(x => x.id !== r.id && !S.me()?.readings[x.id]).map(x => [x, coverage(x).pct]).sort((a, b) => b[1] - a[1])[0];
-    box.innerHTML = `<div class="done-ic">${perfect ? '🌸' : score >= results.length / 2 ? '⭐' : '📖'}</div>
+    box.innerHTML = `<div class="done-ic">${perfect ? '🏆' : score >= results.length / 2 ? '⭐' : '📖'}</div>
       <h3>${score} de ${results.length} correctas · +${score * 10 + 10} XP</h3>
       <p>${perfect ? (byEar ? '¡Comprensión auditiva perfecta: lo entendiste sin leerlo!' : '¡Comprensión perfecta!') : byEar ? 'Muestra el texto y léelo mientras escuchas: luego inténtalo otra vez solo escuchando.' : 'Relee las oraciones resaltadas y vuelve a intentarlo cuando quieras.'}</p>
       <div class="row center"><button class="btn ghost" id="retry">${t('prev.again')}</button>${nextR ? `<a class="btn primary" href="#/lectura/${nextR[0].id}">${t('r.next')} →</a>` : ''}</div>`;
@@ -226,10 +219,10 @@ export function renderReading(root, id) {
 }
 
 export function qHTML(q, i) {
-  const head = `<div class="rq-q"><span class="qn">${i + 1}</span><div>${q.qjp ? `<div>${jp(q.qjp)} <span class="muted">${esHint(rich(q.q))}</span></div>` : `<div>${rich(q.q)}</div>`}</div></div>`;
+  const head = `<div class="rq-q"><span class="qn">${i + 1}</span><div>${q.qen ? `<div>${en(q.qen)} <span class="muted">${esHint(rich(q.q))}</span></div>` : `<div>${rich(q.q)}</div>`}</div></div>`;
   let body = '';
-  if (q.t === 'mc') body = `<div class="ropts">${q.opts.map((o, k) => `<button class="ro" data-v="${k}">${/[぀-ヿ一-龯]/.test(o) ? jp(o) : rich(o)}</button>`).join('')}</div>`;
+  if (q.t === 'mc') body = `<div class="ropts">${q.opts.map((o, k) => `<button class="ro" data-v="${k}">${q.optsEn ? en(o) : rich(o)}</button>`).join('')}</div>`;
   else if (q.t === 'tf') body = `<div class="ropts tf"><button class="ro" data-v="true">Verdadero</button><button class="ro" data-v="false">Falso</button></div>`;
-  else body = `<div class="rtext"><input placeholder="Escribe en japonés (o en romaji)" autocomplete="off" autocapitalize="off" spellcheck="false" lang="ja"><span class="conv muted small"></span></div>`;
+  else body = `<div class="rtext"><input placeholder="Escribe en inglés" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en"></div>`;
   return `<div class="rq">${head}${body}<button class="btn sm primary check" disabled>${t('p.check')}</button><div class="rfb"></div></div>`;
 }
