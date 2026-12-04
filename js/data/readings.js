@@ -15,4 +15,20 @@ export default [
       { t: 'tf', q: 'Ana y Tom están felices.', a: true, why: '{We are happy!}', ev: 8 },
     ],
   },
+  {
+    id: 'r02', level: 1, title: "Diego's family", es: 'La familia de Diego', after: 'u2l4', topic: 'familia',
+    paras: [
+      [['Hello! My name is Diego.', '¡Hola! Me llamo Diego.'], ['I am from Santiago, Chile.', 'Soy de Santiago, Chile.'], ['This is my family.', 'Esta es mi familia.']],
+      [['My mother is Carmen. She is a teacher.', 'Mi mamá es Carmen. Es profesora.'], ['My father is Pedro. He is an engineer.', 'Mi papá es Pedro. Es ingeniero.'], ['They are very busy.', 'Están muy ocupados.']],
+      [['Sofía is my sister. She is a student.', 'Sofía es mi hermana. Es estudiante.'], ["Her cat's name is Max.", 'Su gato se llama Max.'], ["Max isn't a baby. He is very tired today!", 'Max no es un bebé. ¡Hoy está muy cansado!']],
+      [['And that is our house.', 'Y esa es nuestra casa.'], ['We are very happy here.', 'Aquí somos muy felices.']],
+    ],
+    questions: [
+      { t: 'mc', q: '¿Qué es el papá de Diego?', opts: ['Ingeniero', 'Profesor', 'Médico'], a: 0, why: '{My father is Pedro. He is an engineer.}', ev: 4 },
+      { t: 'tf', q: 'Carmen es profesora.', a: true, why: '{My mother is Carmen. She is a teacher.}', ev: 3 },
+      { t: 'mc', q: '¿Quién es Max?', optsEn: true, opts: ["Sofía's cat", "Diego's brother", "Pedro's dog"], a: 0, why: "{Her cat's name is Max.}", ev: 7 },
+      { t: 'tf', q: 'Sofía es la mamá de Diego.', a: false, why: '{Sofía is my sister.}', ev: 6 },
+      { t: 'text', q: '¿Cómo se dice «nuestra casa» en el texto?', accept: ['our house'], why: '{And that is our house.}', ev: 9 },
+    ],
+  },
 ];
