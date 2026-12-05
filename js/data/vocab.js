@@ -54,6 +54,8 @@ export const VOCAB = [
   ['how', 'cómo', 'q'],
   ['fine', 'bien', 'adj', 'La respuesta típica a {How are you?}: {I am fine.}'],
   ['too', 'también', 'adv', 'Va al final: {I am a student too.}'],
+  // u1l4 (later)
+  ['question', 'pregunta', 'n'],
 
   // ───────── Unidad 2 · Personas y cosas ─────────
   // u2l1
@@ -69,6 +71,7 @@ export const VOCAB = [
   ['girl', 'niña, chica', 'n'],
   ['egg', 'huevo', 'n'],
   ['people', 'personas, gente', 'n', 'Es plural: {people are}, nunca «people is».'],
+  ['word', 'palabra', 'n'],
   // u2l2
   ['this', 'este, esta, esto', 'det', 'Para algo cercano. Plural: **these**.'],
   ['that', 'ese, esa, eso; aquel', 'det', 'Para algo lejano. Plural: **those**. {that is} se contrae: {that\'s}.'],
@@ -82,6 +85,8 @@ export const VOCAB = [
   ['table', 'mesa', 'n'],
   ['chair', 'silla', 'n'],
   ['door', 'puerta', 'n'],
+  ['sentence', 'oración, frase', 'n'],
+  ['text', 'texto', 'n'],
   // u2l3
   ['my', 'mi, mis', 'det'],
   ['your', 'tu, tus; su, sus (de usted o ustedes)', 'det', 'No confundir con **you\'re** (= you are), que suena igual.'],
@@ -94,6 +99,7 @@ export const VOCAB = [
   ['its', 'su, sus (de una cosa o un animal)', 'det', 'Sin apóstrofo. **it\'s** con apóstrofo es «it is».'],
   ['house', 'casa', 'n'],
   ['car', 'auto', 'n'],
+  ['profile', 'perfil', 'n'],
   // u2l4
   ['mother', 'madre, mamá', 'n'],
   ['father', 'padre, papá', 'n'],
@@ -121,6 +127,7 @@ export const VOCAB = [
   ['read', 'leer', 'v', 'El pasado se escribe igual, pero suena «red».'],
   ['write', 'escribir', 'v', 'La w no suena: «ráit».'],
   ['teach', 'enseñar', 'v', '{She teaches English.} = Ella enseña inglés.'],
+  ['lesson', 'lección, clase', 'n'],
   // u3l2
   ['has', 'tiene', 'v', 'Forma de **have** con **he**, **she** e **it**: {She has a dog.}'],
   ['go', 'ir', 'v', 'Con he, she, it: **goes**.'],
@@ -165,6 +172,9 @@ export const VOCAB = [
   ['sorry', 'perdón, lo siento', 'exp'],
   ['hi', 'hola, buenas', 'exp', 'Más informal que **hello**.'],
   ['oh', 'ah, oh', 'exp'],
+  ['mean', 'significar, querer decir', 'v', '{What does it mean?} = ¿Qué significa?'],
+  ['grammar', 'gramática', 'n'],
+  ['mistake', 'error', 'n', '{make a mistake} = cometer un error.'],
 
   // ───────── Unidad 4 · Números y tiempo ─────────
   // u4l1
@@ -229,6 +239,7 @@ export const VOCAB = [
   // u4l4 (later)
   ['weekend', 'fin de semana', 'n', '{on the weekend} = el fin de semana.'],
   ['free', 'libre; gratis', 'adj', '{free time} = tiempo libre.'],
+  ['row', 'fila', 'n', '{three days in a row} = tres días seguidos.'],
   // u4l5
   ['January', 'enero', 'n'],
   ['February', 'febrero', 'n'],
@@ -302,6 +313,7 @@ export const VOCAB = [
   ['museum', 'museo', 'n', 'Acento en la e: «miuSÍam».'],
   ['library', 'biblioteca', 'n', 'Falso amigo: no es «librería» (eso es **bookstore**).'],
   ['town', 'pueblo, ciudad pequeña', 'n'],
+  ['path', 'camino, sendero', 'n'],
   // u5l4
   ['who', 'quién, quiénes', 'q'],
   ['when', 'cuándo', 'q'],
@@ -314,6 +326,8 @@ export const VOCAB = [
   // u5l4 (later)
   ['beach', 'playa', 'n', 'Alarga la i («bííich»): con i corta es una grosería.'],
   ['mountain', 'montaña, cerro', 'n'],
+  ['true', 'verdadero, cierto', 'adj'],
+  ['false', 'falso', 'adj'],
 
   // ───────── Unidad 6 · Can e imperativos ─────────
   // u6l1
@@ -329,6 +343,9 @@ export const VOCAB = [
   // u6l1 (later)
   ['dance', 'bailar', 'v'],
   ['run', 'correr', 'v'],
+  ['voice', 'voz', 'n'],
+  ['sound', 'sonido', 'n'],
+  ['practice', 'practicar; práctica', 'v'],
   // u6l2
   ['could', 'podría; podía', 'v', 'Más cortés que **can**: {Could you help me?} La l no suena.'],
   ['help', 'ayudar; ayuda', 'v'],
@@ -358,6 +375,9 @@ export const VOCAB = [
   ['listen', 'escuchar', 'v', '{listen to} = escuchar algo. La t no suena.'],
   ['again', 'otra vez, de nuevo', 'adv'],
   ['put', 'poner', 'v', 'Pasado: **put** (igual).'],
+  ['continue', 'continuar, seguir', 'v'],
+  ['show', 'mostrar', 'v', '{Show me.} = Muéstrame.'],
+  ['check', 'revisar, comprobar', 'v'],
 
   // ───────── Unidad 7 · Ahora mismo ─────────
   // u7l1
@@ -386,6 +406,7 @@ export const VOCAB = [
   // u7l2 (later)
   ['pants', 'pantalón', 'n', 'Siempre plural: {my pants are…}. En el Reino Unido, **trousers**.'],
   ['color', 'color', 'n', 'En el Reino Unido, **colour**.'],
+  ['change', 'cambiar', 'v', '{change clothes} = cambiarse de ropa.'],
   // u7l3
   ['walk', 'caminar', 'v', 'La l no suena: «uók».'],
   ['take', 'tomar; llevar', 'v', '{take the bus} = tomar la micro.'],
@@ -414,6 +435,7 @@ export const VOCAB = [
   ['juice', 'jugo', 'n'],
   ['something', 'algo', 'pron', 'En preguntas y negativos se usa **anything**.'],
   ['anything', 'algo (en preguntas); nada (con not)', 'pron', '{Do you need anything?} · {I don\'t need anything.}'],
+  ['add', 'agregar, añadir', 'v'],
   // u8l2
   ['much', 'mucho, mucha', 'det', 'Con incontables, sobre todo en preguntas y negativos: {How much water?}'],
   ['lot', 'montón', 'n', '{a lot of} = mucho, muchos: sirve con todo.'],
@@ -438,6 +460,7 @@ export const VOCAB = [
   // u8l3 (later)
   ['card', 'tarjeta', 'n', '{by card} = con tarjeta.'],
   ['sell', 'vender', 'v'],
+  ['code', 'código', 'n'],
 
   // ───────── Unidad 9 · Gustos ─────────
   // u9l1
@@ -453,6 +476,10 @@ export const VOCAB = [
   ['photo', 'foto', 'n'],
   ['party', 'fiesta', 'n'],
   ['computer', 'computador', 'n'],
+  ['download', 'descargar', 'v'],
+  ['file', 'archivo', 'n'],
+  ['app', 'aplicación, app', 'n'],
+  ['settings', 'ajustes, configuración', 'n', 'Va en plural: {the settings}.'],
   // u9l2
   ['him', 'lo, le, él', 'pron', 'Después del verbo o de una preposición: {I know him.} · {with him}.'],
   ['us', 'nos, nosotros', 'pron', 'Después del verbo o de una preposición: {Help us!} · {with us}.'],
@@ -469,6 +496,8 @@ export const VOCAB = [
   ['also', 'también', 'adv', 'Va antes del verbo: {I also like tea.} Al final de la oración se usa **too**.'],
   ['message', 'mensaje', 'n'],
   ['email', 'correo electrónico', 'n'],
+  ['delete', 'borrar, eliminar', 'v'],
+  ['copy', 'copiar', 'v'],
   // u9l3
   ['learn', 'aprender', 'v'],
   ['travel', 'viajar', 'v'],
@@ -482,6 +511,11 @@ export const VOCAB = [
   // u9l3 (later)
   ['place', 'lugar', 'n'],
   ['trip', 'viaje', 'n'],
+  ['review', 'repasar; repaso', 'v'],
+  ['test', 'prueba, examen', 'n'],
+  ['goal', 'meta, objetivo; gol', 'n'],
+  ['progress', 'progreso, avance', 'n', 'Incontable: {my progress}, nunca «progresses».'],
+  ['level', 'nivel', 'n'],
 
   // ───────── Unidad 10 · El pasado de to be ─────────
   // u10l1
@@ -589,6 +623,7 @@ export const VOCAB = [
   // u12l1 (later)
   ['find', 'encontrar', 'v'],
   ['found', 'encontré, encontró', 'v', 'Pasado y participio de **find**.'],
+  ['search', 'buscar', 'v', '{search the internet} = buscar en internet. Para algo perdido se usa **look for**.'],
   // u12l2
   ['ring', 'sonar (un teléfono); anillo', 'v'],
   ['rang', 'sonó', 'v', 'Pasado de **ring**.'],
@@ -691,6 +726,8 @@ export const VOCAB = [
   // u14l3 (later)
   ['dirty', 'sucio', 'adj'],
   ['other', 'otro, otra', 'det', '{the other book} = el otro libro. «Otro más» es **another**.'],
+  ['normal', 'normal', 'adj'],
+  ['natural', 'natural', 'adj'],
 
   // ───────── Unidad 15 · Obligación y consejo ─────────
   // u15l1
@@ -800,6 +837,7 @@ export const VOCAB = [
   ['Kate', 'Kate', 'name'],
   ['Daniel', 'Daniel', 'name'],
   ['Camila', 'Camila', 'name'],
+  ['XP', 'XP (puntos de experiencia)', 'name'],
   ['Mrs', 'señora (antes del apellido; se escribe Mrs.)', 'name'],
   ['Smith', 'Smith (apellido)', 'name'],
   ['Lima', 'Lima', 'name'],
