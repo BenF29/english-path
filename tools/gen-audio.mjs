@@ -3,7 +3,7 @@
 //   node tools/gen-audio.mjs           # genera los que falten y actualiza audio/index.json
 //   node tools/gen-audio.mjs --list    # solo cuenta los textos
 //
-// Requiere un entorno de Python con kokoro-onnx y soundfile ($KOKORO_PY, por defecto
+// Requiere un entorno de Python con kokoro-onnx, soundfile, misaki[en] y en_core_web_sm ($KOKORO_PY, por defecto
 // ~/.cache/kokoro/venv/bin/python) y el modelo en $KOKORO_DIR. Cada texto se guarda como
 // audio/<audioKey>.mp3; la app consulta audio/index.json y, si falta un archivo, usa la voz del navegador.
 

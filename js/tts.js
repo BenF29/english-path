@@ -24,7 +24,7 @@ export const ttsAvailable = () => manifest.size > 0 || 'speechSynthesis' in wind
 export const hasEnglishVoice = () => manifest.size > 0 || !!voices.f;
 
 let current = null;
-// rate: 0.9 = velocidad normal. v: 'f' (Sarah, la principal) o 'm' (Liam); sin v, las oraciones se reparten entre las dos
+// rate: 0.9 = velocidad normal. v: 'f' (Heart, la principal) o 'm' (Fenrir); sin v, las oraciones se reparten entre las dos
 export async function speak(text, rate = 0.9, v) {
   if (!text) return;
   stopSpeaking();

@@ -27,7 +27,7 @@ Study happens in short sessions (a lesson is 15–20 minutes, split into parts o
 - Static site: plain HTML, CSS and JavaScript modules, no dependencies and no build step. Content lives in `js/data/` and is checked by `tools/validate.mjs`.
 - Screens: profile picker, path (units and lessons), lesson player, unit test, review (vocabulary and grammar), readings list and reader, my words, profile and settings, method.
 - The full A1–A2 path is written: 16 units, 56 lessons, about 620 words and 20 graded readings (see `docs/PLAN.md`).
-- Speech uses pre-generated Kokoro audio (voices Sarah and Liam, chosen by the owner), falling back to the browser's speech synthesis.
+- Speech uses pre-generated Kokoro audio (voices Heart and Fenrir, chosen by the owner by ear; misaki phonemes), falling back to the browser's speech synthesis.
 - Published on GitHub Pages: https://benf29.github.io/english-path/
 
 ## Brand Commitments

@@ -31,7 +31,7 @@ Escritas todas el 2026-12-04: 56 lecciones (la unidad 4 tiene seis y la 5, cuatr
 
 ## Audio
 
-Pregenerado con Kokoro (voz neural local, `tools/gen-audio.mjs`): Sarah (principal) y Liam, elegidas por el dueño. La app usa la voz del navegador si falta un archivo.
+Pregenerado con Kokoro (voz neural local, `tools/gen-audio.mjs`): Heart (principal, la única en las palabras sueltas) y Fenrir, elegidas por el dueño comparándolas al oído; pronunciación con misaki y recorte del siseo final. La app usa la voz del navegador si falta un archivo.
 
 ## Escucha estilo A2 Key
 
