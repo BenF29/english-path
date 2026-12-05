@@ -5,6 +5,7 @@ export { spoken };
 import { LESSONS } from './data/curriculum.js';
 import * as S from './state.js';
 import { speak } from './tts.js';
+import { t, tx } from './uitext.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Lo que escribió el alumno con lo que no calzó en rojo (de answerDiff), y qué detalle falló
@@ -66,7 +67,7 @@ export function en(text, { cls = '', plain = false, mark = 'none', blank = '' } 
 }
 
 // Traducción de un enunciado: oculta hasta tocar «ES» (la pregunta se intenta entender primero)
-export const esHint = html => `<button type="button" class="es-btn" aria-label="Ver traducción">ES</button><span class="es-tr" hidden>${html}</span>`;
+export const esHint = html => `<button type="button" class="es-btn" aria-label="${tx('ui.showEs')}">ES</button><span class="es-tr" hidden>${html}</span>`;
 
 // Marcado ligero para explicaciones: **negrita**, *cursiva*, {inglés}, saltos de línea
 export function rich(s) {
@@ -83,7 +84,7 @@ export function rich(s) {
 export const audioBtn = (text, label = '', voice = '') => sayBtn(spoken(text), label, voice);
 // Botón de audio para un texto ya listo para pronunciar
 export function sayBtn(say, label = '', voice = '') {
-  return `<button class="audio" data-say="${esc(say)}"${voice ? ` data-voice="${voice}"` : ''} aria-label="Escuchar">${icon('volume')}${label ? `<span>${esc(label)}</span>` : ''}</button>`;
+  return `<button class="audio" data-say="${esc(say)}"${voice ? ` data-voice="${voice}"` : ''} aria-label="${tx('r.listen')}">${icon('volume')}${label ? `<span>${esc(label)}</span>` : ''}</button>`;
 }
 
 // ───── Ventana de significado ─────
@@ -95,7 +96,7 @@ function entryHtml(e, surface, label) {
   let status;
   if (e.pos === 'name') status = '<span class="tag">nombre propio</span>';
   else if (known) status = `<span class="tag ok">${icon('check')} ya la aprendiste</span>`;
-  else status = `<span class="tag new">nueva</span>${wl ? ` <span class="muted small">se enseña en «${esc(wl.l.title)}»</span>` : ''} <button class="btn sm" data-addword="${esc(e.id)}">Añadir al repaso</button>`;
+  else status = `<span class="tag new">${t('pop.new')}</span>${wl ? ` <span class="muted small">se enseña en «${esc(wl.l.title)}»</span>` : ''} <button class="btn sm" data-addword="${esc(e.id)}">${t('pop.add')}</button>`;
   return `<div class="pop-es">${esc(e.es)}</div>${form}
     <div class="pop-pos">${esc(POS[e.pos] || e.pos)}</div>
     ${e.note ? `<div class="pop-note">${rich(e.note)}</div>` : ''}
@@ -125,7 +126,7 @@ document.addEventListener('click', ev => {
   const say = ev.target.closest('[data-say]');
   if (say) { ev.stopPropagation(); speak(say.dataset.say, S.settings().rate, say.dataset.voice); return; }
   const add = ev.target.closest('[data-addword]');
-  if (add) { S.addWordToReview(add.dataset.addword); toast('Añadida a tu repaso'); closePop(); document.dispatchEvent(new CustomEvent('words-changed')); return; }
+  if (add) { S.addWordToReview(add.dataset.addword); toast(tx('pop.added')); closePop(); document.dispatchEvent(new CustomEvent('words-changed')); return; }
   const es = ev.target.closest('.es-btn');
   if (es) { ev.stopPropagation(); es.nextElementSibling.hidden = !es.nextElementSibling.hidden; return; }
   const w = ev.target.closest('.w');

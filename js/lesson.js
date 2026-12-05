@@ -12,7 +12,7 @@ import * as S from './state.js';
 import READINGS from './data/readings.js';
 import { speak, stopSpeaking } from './tts.js';
 import { esc, diffHtml, $, $$, shuffle, pick, en, rich, audioBtn, sayBtn, spoken, sfx, POS, closePop, esHint, icon } from './ui.js';
-import { t } from './uitext.js';
+import { t, tx } from './uitext.js';
 
 // Enunciado de una pregunta: '@clave' usa una plantilla de uitext.js (pasa a inglés con el avance)
 const qlab = (q, def) => q?.startsWith('@') ? t(q.slice(1)) : q ? rich(q) : t(def);
@@ -66,7 +66,7 @@ function qListenWord(e, pool, srs, similar) {
     opts: shuffle([e, ...ds]).map(x => ({ key: x.id, html: esc(x.es) })), answer: e.id,
     why: `Era <span lang="en">${esc(e.w)}</span> = <b>${esc(e.es)}</b>` };
 }
-const listenBox = text => `<div class="listen"><button class="play big" data-say="${esc(text)}" aria-label="Escuchar">${icon('volume')}</button><button class="play slow" data-slow="${esc(text)}" aria-label="Escuchar más lento">0.7×</button></div>`;
+const listenBox = text => `<div class="listen"><button class="play big" data-say="${esc(text)}" aria-label="${tx('r.listen')}">${icon('volume')}</button><button class="play slow" data-slow="${esc(text)}" aria-label="${tx('p.slow')}">0.7×</button></div>`;
 
 // Las fichas van en minúscula (salvo I y los nombres), para que la mayúscula no delate cuál va primero
 const tileText = tk => /^I($|['’])/.test(tk.surface) || tk.entry?.pos === 'name' ? tk.surface : tk.surface.toLowerCase();
@@ -305,7 +305,7 @@ export function play(root, { mode, lesson, unit, ids, onExit, fresh }) {
   root.innerHTML = `
     <div class="player">
       <header class="ph">
-        <button class="icon close" aria-label="Salir">${icon('x')}</button>
+        <button class="icon close" aria-label="${tx('p.close')}">${icon('x')}</button>
         <div class="bar"><i></i></div>
         <div class="ptag" aria-live="polite"></div>
       </header>
@@ -365,7 +365,7 @@ export function play(root, { mode, lesson, unit, ids, onExit, fresh }) {
     const p = queue[st.i].part;
     $('.bar i', root).style.transform = 'scaleX(1)';
     body.innerHTML = `<article class="card teach pbreak"><div class="pb-mark">${icon('check')}</div><h2>${t('p.partNext')}: ${rich(parts[p])}</h2>
-      <p class="hero-meta">${t('p.partDone')}: ${p} de ${parts.length}</p><p class="muted">Puedes seguir ahora o salir: retomarás aquí mismo.</p>
+      <p class="hero-meta">${t('p.partDone')} ${t('p.partOf', { p, n: parts.length })}</p><p class="muted">${t('p.partHint')}</p>
       <button class="btn ghost pexit">${t('p.exit')}</button></article>`;
     $('.pexit', body).onclick = () => { cleanup(); onExit(); };
     setBtn('next', 'p.next'); btn.disabled = false; btn.classList.remove('hide');
@@ -394,7 +394,7 @@ export function play(root, { mode, lesson, unit, ids, onExit, fresh }) {
     if (it.srs && first) S.gradeWord(it.srs, ok);
     foot.className = 'pfoot ' + (ok ? 'ok' : 'bad');
     fb.innerHTML = `<div class="fb-t">${icon(ok ? 'check' : 'x')}${t(ok ? 'p.ok' : 'p.bad')}</div>
-      ${!ok && correctHtml ? `<div class="fb-a">Respuesta correcta: ${correctHtml}</div>` : ''}
+      ${!ok && correctHtml ? `<div class="fb-a">${t('p.answerWas')} ${correctHtml}</div>` : ''}
       ${note ? `<div class="fb-n">${note}</div>` : ''}
       ${it.why ? `<div class="fb-w">${it.why}</div>` : ''}`;
     setBtn('next', 'p.next'); btn.disabled = false; btn.classList.remove('hide');
@@ -433,24 +433,24 @@ export function play(root, { mode, lesson, unit, ids, onExit, fresh }) {
       const passed = !st.failed && st.mistakes <= MAX_MISTAKES;
       if (passed) { S.passUnitTest(unit.id, acc); S.addXP(st.xp + 30); sfx('done'); }
       html = passed
-        ? `<div class="done"><h2>Prueba superada</h2><p>Marcamos como completadas <b>${esc(unit.title)}</b> y las unidades anteriores. Sus palabras pasan a tu repaso.</p>`
-        : `<div class="done"><h2>Todavía no</h2><p>Tuviste más de ${MAX_MISTAKES} errores. Te conviene hacer las lecciones de esta unidad: van rápido si ya sabes algo.</p>${missed}`;
+        ? `<div class="done"><h2>${t('p.testPassed')}</h2><p>Marcamos como completadas <b>${esc(unit.title)}</b> y las unidades anteriores. Sus palabras pasan a tu repaso.</p>`
+        : `<div class="done"><h2>${t('p.notYet')}</h2><p>Tuviste más de ${MAX_MISTAKES} errores. Te conviene hacer las lecciones de esta unidad: van rápido si ya sabes algo.</p>${missed}`;
     } else if (mode === 'lesson') {
       const already = S.lessonDone(lesson.id);
       S.completeLesson(lesson.id, acc);
       S.addXP(st.xp + 20); sfx('done');
       const ws = entriesOf(lesson);
       const reads = READINGS.filter(r => r.after === lesson.id && !S.me()?.readings[r.id]);
-      html = `<div class="done"><h2>${already ? 'Lección repasada' : 'Lección completada'}</h2>
-        <p class="muted">${acc}% a la primera · +${st.xp + 20} XP</p>
+      html = `<div class="done"><h2>${t(already ? 'p.lessonAgain' : 'p.lessonDone')}</h2>
+        <p class="muted">${t('p.firstTry', { a: acc, x: st.xp + 20 })}</p>
         <div class="recap"><h3>${t('p.canNow')}</h3>${lesson.goal ? `<p>${rich(lesson.goal)}</p>` : ''}${lesson.grammar?.length ? `<ul class="gram">${lesson.grammar.map(g => `<li>${rich(g)}</li>`).join('')}</ul>` : ''}</div>
         ${missed}
-        ${ws.length ? `<h3>Palabras nuevas (${ws.length})</h3><div class="wordchips">${ws.map(e => en(`${e.w}=${e.id}`)).join('')}</div><p class="muted small">Entran a tu repaso espaciado.</p>` : ''}
+        ${ws.length ? `<h3>${t('prev.words')} (${ws.length})</h3><div class="wordchips">${ws.map(e => en(`${e.w}=${e.id}`)).join('')}</div><p class="muted small">${t('p.wordsToReview')}</p>` : ''}
         ${reads.map(r => `<a class="callout link rrec" href="#/lectura/${r.id}">${icon('book')}<span><b>${t('p.reading')}:</b> ${en(r.title, { plain: true })} (${esc(r.es)})</span></a>`).join('')}`;
     } else {
       S.addXP(st.xp); sfx('done');
-      html = `<div class="done"><h2>Repaso terminado</h2>
-        <p class="muted">${acc}% de memoria · +${st.xp} XP</p>
+      html = `<div class="done"><h2>${t('p.reviewDone')}</h2>
+        <p class="muted">${t('p.remembered', { a: acc, x: st.xp })}</p>
         ${mode === 'review' ? '<p class="muted">Las que fallaste volverán pronto; las que acertaste, en unos días.</p>' : ''}${missed}`;
     }
     root.innerHTML = `<div class="player"><main class="pbody enter">${html}<button class="btn primary wide fin">${t('p.next')}</button></div></main></div>`;
@@ -476,15 +476,15 @@ const RENDER = {
       <div class="tbody">${rich(s.body)}</div>
       ${s.ex?.length ? `<ul class="examples">${s.ex.map(([j, e]) => `<li><div>${en(j, { cls: 'mid' })} ${audioBtn(j)}</div><div class="tr">${rich(e)}</div></li>`).join('')}</ul>` : ''}
       ${s.tip ? `<div class="tip">${rich(s.tip)}</div>` : ''}
-      <p class="hint">Toca cualquier palabra en inglés para ver su significado.</p>
+      <p class="hint">${t('p.tapHint')}</p>
     </article>`;
   },
   dialog(it, body) {
     const s = it.step;
     const names = [...new Set(s.lines.map(l => l[0]))];
-    body.innerHTML = `<article class="card dialog"><h2>${rich(s.title || 'Escucha la conversación')}</h2>
+    body.innerHTML = `<article class="card dialog"><h2>${s.title ? rich(s.title) : t('p.dialog')}</h2>
       <div class="lines"></div>
-      <div class="dl-tools"><button class="btn sm ghost tr-all">Mostrar traducciones</button><button class="btn sm ghost play-all">${icon('play')}Escuchar todo</button></div></article>`;
+      <div class="dl-tools"><button class="btn sm ghost tr-all">${t('p.showEs')}</button><button class="btn sm ghost play-all">${icon('play')}${t('p.listenAll')}</button></div></article>`;
     const box = $('.lines', body);
     let shown = 0;
     const addLine = () => {
@@ -492,7 +492,7 @@ const RENDER = {
       const side = names.indexOf(who) % 2 ? 'r' : 'l';
       const div = document.createElement('div');
       div.className = 'line ' + side;
-      div.innerHTML = `<div class="av" aria-hidden="true">${esc(who[0])}</div><div class="bubble"><div class="who">${esc(who)}</div>${en(j, { cls: 'mid' })} ${audioBtn(j, '', voiceOf(who))}<div class="tr hidden">${rich(es)}</div><button class="show-tr" aria-label="Ver traducción">ES</button></div>`;
+      div.innerHTML = `<div class="av" aria-hidden="true">${esc(who[0])}</div><div class="bubble"><div class="who">${esc(who)}</div>${en(j, { cls: 'mid' })} ${audioBtn(j, '', voiceOf(who))}<div class="tr hidden">${rich(es)}</div><button class="show-tr" aria-label="${tx('ui.showEs')}">ES</button></div>`;
       box.appendChild(div);
       $('.show-tr', div).onclick = () => $('.tr', div).classList.toggle('hidden');
       if (S.settings().sound !== false) speak(spoken(j), S.settings().rate, voiceOf(who));
@@ -516,7 +516,7 @@ const RENDER = {
     body.innerHTML = `<article class="card wcard">
       <div class="word-hero">${en(`${e.w}=${e.id}`, { cls: 'hero' })}</div>
       <div class="word-es">${esc(e.es)}</div>
-      <div class="muted small">Palabra nueva${POS[e.pos] ? ', ' + esc(POS[e.pos]) : ''}</div>
+      <div class="muted small">${t('p.newWord')}${POS[e.pos] ? ', ' + esc(POS[e.pos]) : ''}</div>
       ${e.note ? `<div class="tip">${rich(e.note)}</div>` : ''}
       <div class="row center">${sayBtn(sayWord(e), 'Escuchar')}</div></article>`;
     if (S.settings().sound !== false) setTimeout(() => speak(sayWord(e), S.settings().rate), 200);
@@ -526,7 +526,7 @@ const RENDER = {
     // Repaso: primero pensar la respuesta, después ver las alternativas
     if (it.think) {
       let inner = null;
-      body.innerHTML = `<div class="q">${it.prompt}</div><div class="think"><p class="muted">Piensa la respuesta antes de ver las alternativas.</p><button class="btn primary reveal">${t('p.reveal')}</button></div>`;
+      body.innerHTML = `<div class="q">${it.prompt}</div><div class="think"><p class="muted">${t('p.think')}</p><button class="btn primary reveal">${t('p.reveal')}</button></div>`;
       const r = $('.reveal', body);
       r.onclick = () => {
         inner = RENDER.choice({ ...it, think: false }, body, setReady);
@@ -565,7 +565,7 @@ const RENDER = {
 
   build(it, body, setReady) {
     body.innerHTML = `<div class="q"><div class="qlabel">${t('q.build')}</div><div class="qes">«${rich(it.es)}»</div></div>
-      <div class="answer-line" aria-label="Tu respuesta"></div><div class="tiles"></div>`;
+      <div class="answer-line" aria-label="${tx('p.yourAnswer')}"></div><div class="tiles"></div>`;
     const line = $('.answer-line', body), bank = $('.tiles', body);
     const make = tile => {
       const b = document.createElement('button');
@@ -594,7 +594,7 @@ const RENDER = {
   match(it, body) {
     const left = shuffle(it.pairs.map((p, i) => ({ i, html: en(p.a, { plain: true }), say: p.say })));
     const right = shuffle(it.pairs.map((p, i) => ({ i, html: esc(p.b) })));
-    body.innerHTML = `<div class="q"><div class="qlabel">Une cada palabra con su significado</div></div>
+    body.innerHTML = `<div class="q"><div class="qlabel">${t('q.match')}</div></div>
       <div class="match"><div class="col">${left.map(x => `<button class="mt" data-side="a" data-i="${x.i}">${x.html}</button>`).join('')}</div>
       <div class="col">${right.map(x => `<button class="mt" data-side="b" data-i="${x.i}">${x.html}</button>`).join('')}</div></div>`;
     let selA = null, selB = null, done = 0, errs = 0;
@@ -623,8 +623,8 @@ const RENDER = {
   write(it, body, setReady) {
     it.hinted = false;
     body.innerHTML = `<div class="q">${it.prompt}</div>
-      <div class="write-box"><input class="type-in" lang="en" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe en inglés…" aria-label="Tu respuesta"></div>
-      <div class="row center">${it.hint ? '<button class="btn sm ghost use-tiles">Usar fichas (menos XP)</button>' : ''}</div>`;
+      <div class="write-box"><input class="type-in" lang="en" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${tx('p.writeEn')}" aria-label="${tx('p.yourAnswer')}"></div>
+      <div class="row center">${it.hint ? `<button class="btn sm ghost use-tiles" title="${tx('p.tiles')} (−XP)">${t('p.tiles')}</button>` : ''}</div>`;
     const inp = $('input', body);
     let inner = null;
     inp.oninput = () => setReady(inp.value.trim().length > 0);

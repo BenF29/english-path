@@ -8,7 +8,7 @@ import READINGS from './data/readings.js';
 import { renderList, renderReading } from './reader.js';
 import { ttsAvailable, hasEnglishVoice } from './tts.js';
 import { esc, $, $$, en, rich, toast, closePop, icon, WORD_LESSON } from './ui.js';
-import { t } from './uitext.js';
+import { t, tx } from './uitext.js';
 
 const app = $('#app');
 const AVATARS = ['🦊', '🐱', '🐼', '🐸', '🐧', '🦉', '🐙', '🌻', '🚀', '🎸', '⚽', '🐳'];
@@ -23,9 +23,9 @@ function shell(active, inner) {
       <a class="logo" href="#/camino">Path</a>
       <nav class="nav">${nav.map(([k, ic]) => `<a href="#/${k}" class="${active === k ? 'on' : ''}"><span class="nic">${icon(ic)}</span><span class="nt">${t('nav.' + k)}</span>${k === 'repaso' && due ? `<span class="badge">${due}</span>` : ''}</a>`).join('')}</nav>
       <div class="stats-top">
-        <span class="st-streak" title="Racha de días">${icon('flame')}${S.streak()}</span>
-        <span class="ring" style="--p:${pct}" title="Meta diaria: ${today}/${goal} XP"><span>${pct >= 100 ? icon('check') : today}</span></span>
-        <a class="me" href="#/perfil" title="Perfil">${esc(p.avatar)}</a>
+        <span class="st-streak" title="${tx('top.streak')}">${icon('flame')}${S.streak()}</span>
+        <span class="ring" style="--p:${pct}" title="${tx('top.goal', { a: today, b: goal })}"><span>${pct >= 100 ? icon('check') : today}</span></span>
+        <a class="me" href="#/perfil" title="${tx('top.profile')}">${esc(p.avatar)}</a>
       </div>
     </header>
     <div id="view">${inner}</div>`;
@@ -66,18 +66,18 @@ function viewPath() {
   const doneN = LESSONS.filter(l => S.lessonDone(l.id)).length;
   let html = `<section class="page path">
     <div class="hero card">
-      ${nx ? `<div><h2>${esc(nx.title)}</h2><p class="hero-meta">${t('path.next')}: ${LESSON_INDEX[nx.id] + 1} de ${LESSONS.length}</p><p class="muted">${esc(nx.goal || '')}</p></div>
+      ${nx ? `<div><h2>${esc(nx.title)}</h2><p class="hero-meta">${t('path.next')}: ${t('path.nOf', { n: LESSON_INDEX[nx.id] + 1, m: LESSONS.length })}</p><p class="muted">${esc(nx.goal || '')}</p></div>
         <a class="btn primary big" href="#/leccion/${nx.id}">${t(doneN ? 'path.go' : 'path.start')}</a>`
-      : `<div><h2>Completaste el camino</h2><p class="muted">Sigue con las lecturas y el repaso diario.</p></div><a class="btn primary big" href="#/lecturas">Ir a lecturas</a>`}
+      : `<div><h2>${t('path.doneTitle')}</h2><p class="muted">${t('path.doneSub')}</p></div><a class="btn primary big" href="#/lecturas">${t('path.toReading')}</a>`}
     </div>
-    ${due ? `<a class="callout link" href="#/repaso">Tienes <b>${due}</b> palabra${due > 1 ? 's' : ''} para repasar hoy${nNew ? `, ${nNew} de ellas nuevas` : ''}.</a>` : ''}
-    <div class="progress-line"><span>${doneN}/${LESSONS.length} lecciones</span><div class="meter"><i style="width:${Math.round(100 * doneN / LESSONS.length)}%"></i></div></div>`;
+    ${due ? `<a class="callout link" href="#/repaso">${t(due > 1 ? 'path.due' : 'path.due1', { n: `<b>${due}</b>` })}${nNew ? t('path.dueNew', { n: nNew }) : ''}.</a>` : ''}
+    <div class="progress-line"><span>${t('path.lessons', { n: doneN, m: LESSONS.length })}</span><div class="meter"><i style="width:${Math.round(100 * doneN / LESSONS.length)}%"></i></div></div>`;
   for (const u of UNITS) {
     const done = u.lessons.filter(l => S.lessonDone(l.id)).length;
     const complete = done === u.lessons.length;
     html += `<div class="unit">
       <div class="uhead"><div class="uic">${UNITS.indexOf(u) + 1}</div><div class="ut"><h2>${esc(u.title)}</h2><p>${esc(u.sub)}</p></div>
-        <div class="uside"><span class="uprog">${done}/${u.lessons.length}</span>${complete ? `<span class="tag ok">${icon('check')} completa</span>` : `<button class="btn sm ghost skip" data-unit="${u.id}" title="Si ya sabes esto, demuéstralo y salta">${t('path.skip')}</button>`}</div></div>
+        <div class="uside"><span class="uprog">${done}/${u.lessons.length}</span>${complete ? `<span class="tag ok">${icon('check')} ${t('path.unitDone')}</span>` : `<button class="btn sm ghost skip" data-unit="${u.id}" title="Si ya sabes esto, demuéstralo y salta">${t('path.skip')}</button>`}</div></div>
       <div class="nodes">${u.lessons.map((l, i) => {
         const d = S.lessonDone(l.id), un = S.isUnlocked(l.id), cur = nx && nx.id === l.id;
         const off = [0, 1, 2, 1, 0, -1, -2, -1][i % 8];
@@ -90,7 +90,7 @@ function viewPath() {
           }).join('');
       }).join('')}</div></div>`;
   }
-  html += `<p class="center muted small"><a href="#/metodo">¿Cómo funciona este método?</a></p></section>`;
+  html += `<p class="center muted small"><a href="#/metodo">${t('path.method')}</a></p></section>`;
   app.innerHTML = shell('camino', html);
   $$('.node', app).forEach(b => b.onclick = () => preview(LESSONS[LESSON_INDEX[b.dataset.l]]));
   $$('.skip', app).forEach(b => b.onclick = () => skipDialog(UNITS.find(u => u.id === b.dataset.unit)));
@@ -114,11 +114,11 @@ function preview(l) {
   const run = savedRun('lesson', l);
   const words = (l.words || []).map(lookup).filter(Boolean);
   const unit = UNITS.find(u => u.id === l.unit);
-  const m = modal(`<h2>${esc(l.title)}</h2><p class="hero-meta">Lección ${unit.lessons.findIndex(x => x.id === l.id) + 1} de «${esc(unit.title)}»</p><p>${esc(l.goal || '')}</p>
-    ${l.grammar?.length ? `<h4>Gramática</h4><ul class="gram">${l.grammar.map(g => `<li>${rich(g)}</li>`).join('')}</ul>` : ''}
+  const m = modal(`<h2>${esc(l.title)}</h2><p class="hero-meta">${t('prev.lessonOf', { n: unit.lessons.findIndex(x => x.id === l.id) + 1, u: esc(unit.title) })}</p><p>${esc(l.goal || '')}</p>
+    ${l.grammar?.length ? `<h4>${t('prev.grammar')}</h4><ul class="gram">${l.grammar.map(g => `<li>${rich(g)}</li>`).join('')}</ul>` : ''}
     ${words.length ? `<h4>${t('prev.words')} (${words.length})</h4><div class="chips">${words.map(e => `<span>${en(`${e.w}=${e.id}`)} <small>${esc(e.es)}</small></span>`).join('')}</div>` : ''}
-    ${l.later?.length ? `<p class="muted small">Y ${l.later.length} palabras más que entran a tu repaso al terminar.</p>` : ''}
-    <div class="row">${un && run ? `<a class="btn primary wide" href="#/leccion/${l.id}">${t('prev.continue')} (${runLabel(run)})</a><a class="btn ghost wide" href="#/leccion/${l.id}/nuevo">Empezar de nuevo</a>`
+    ${l.later?.length ? `<p class="muted small">${t('prev.later', { n: l.later.length })}</p>` : ''}
+    <div class="row">${un && run ? `<a class="btn primary wide" href="#/leccion/${l.id}">${t('prev.continue')} (${runLabel(run)})</a><a class="btn ghost wide" href="#/leccion/${l.id}/nuevo">${t('prev.restart')}</a>`
       : un ? `<a class="btn primary wide" href="#/leccion/${l.id}">${t(d ? 'prev.again' : 'path.start')}</a>`
       : `<p class="muted">Completa la lección anterior, o usa «Ya lo sé» en la unidad para saltar con una prueba.</p>`}</div>`);
   $$('a', m.el).forEach(a => a.addEventListener('click', m.close));
@@ -130,7 +130,7 @@ function skipDialog(u) {
   const ui = UNITS.indexOf(u);
   const m = modal(`<h2>Saltar «${esc(u.title)}»</h2>
     <p>Responde una prueba corta con preguntas de todas sus lecciones. Si tienes <b>3 errores o menos</b>, marcamos como completada esta unidad${ui ? ' <b>y todas las anteriores</b>' : ''}, y sus palabras entran a tu repaso.</p>
-    <a class="btn primary wide" href="#/prueba/${u.id}">Hacer la prueba</a>`);
+    <a class="btn primary wide" href="#/prueba/${u.id}">${t('skip.go')}</a>`);
   $('a', m.el).addEventListener('click', m.close);
 }
 
@@ -151,39 +151,39 @@ function viewReview() {
   const when = nextDue ? relTime(nextDue[1].due) : '';
   const nGram = grammarSteps().length;
   app.innerHTML = shell('repaso', `<section class="page">
-    <h1>Repaso</h1>
-    <h2>Vocabulario</h2>
+    <h1>${t('nav.repaso')}</h1>
+    <h2>${t('rev.vocab')}</h2>
     <p class="lead">Repetición espaciada: cada palabra vuelve justo cuando estás por olvidarla. Si la recuerdas, el intervalo crece (1, 3, 7, 16, 35… días); si no, vuelve pronto.</p>
     <div class="card review-hero">
-      ${due.length ? `<div><div class="big-n">${due.length}</div><div>palabra${due.length > 1 ? 's' : ''} para repasar</div></div><a class="btn primary big" href="#/repasar">Repasar ${Math.min(20, due.length)}</a>`
-        : all.length ? `<div><div class="big-n">${icon('check')}</div><div>Todo al día.${when ? ` Próximo repaso ${when}.` : ''}</div></div><a class="btn ghost" href="#/repasar/libre">Practicar igual</a>`
-        : `<div><div>Aún no tienes palabras. Completa tu primera lección en el camino.</div></div><a class="btn primary" href="#/camino">Ir al camino</a>`}
+      ${due.length ? `<div><div class="big-n">${due.length}</div><div>${t(due.length > 1 ? 'rev.due' : 'rev.due1')}</div></div><a class="btn primary big" href="#/repasar">${t('rev.go', { n: Math.min(20, due.length) })}</a>`
+        : all.length ? `<div><div class="big-n">${icon('check')}</div><div>${t('rev.allDone')}${when ? ' ' + t('rev.next', { w: when }) : ''}</div></div><a class="btn ghost" href="#/repasar/libre">${t('rev.free')}</a>`
+        : `<div><div>${t('rev.empty')}</div></div><a class="btn primary" href="#/camino">${t('rev.toPath')}</a>`}
     </div>
     ${all.length ? `<div class="boxes">
-      <div><b>${boxes[0]}</b><span>Nuevas</span></div><div><b>${boxes[1]}</b><span>Aprendiendo</span></div>
-      <div><b>${boxes[2]}</b><span>Firmes</span></div><div><b>${boxes[3]}</b><span>Dominadas</span></div></div>` : ''}
-    ${nGram ? `<h2>Gramática</h2>
-    <div class="card review-hero"><div><div class="big-n">${Math.min(12, nGram)}</div><div>ejercicios al azar de las lecciones que terminaste</div></div><a class="btn primary big" href="#/repasar/gramatica">Repasar gramática</a></div>` : ''}
+      <div><b>${boxes[0]}</b><span>${t('rev.b0')}</span></div><div><b>${boxes[1]}</b><span>${t('rev.b1')}</span></div>
+      <div><b>${boxes[2]}</b><span>${t('rev.b2')}</span></div><div><b>${boxes[3]}</b><span>${t('rev.b3')}</span></div></div>` : ''}
+    ${nGram ? `<h2>${t('prev.grammar')}</h2>
+    <div class="card review-hero"><div><div class="big-n">${Math.min(12, nGram)}</div><div>${t('rev.gramDesc')}</div></div><a class="btn primary big" href="#/repasar/gramatica">${t('rev.gramGo')}</a></div>` : ''}
   </section>`);
 }
-function relTime(t) {
-  const m = Math.round((t - Date.now()) / 60000);
-  if (m < 60) return `en ${Math.max(1, m)} min`;
-  const h = Math.round(m / 60); if (h < 24) return `en ${h} h`;
-  const d = Math.round(h / 24); return d === 1 ? 'mañana' : `en ${d} días`;
+function relTime(at) {
+  const m = Math.round((at - Date.now()) / 60000);
+  if (m < 60) return t('rev.inMin', { n: Math.max(1, m) });
+  const h = Math.round(m / 60); if (h < 24) return t('rev.inHours', { n: h });
+  const d = Math.round(h / 24); return d === 1 ? t('rev.tomorrow') : t('rev.inDays', { n: d });
 }
 
 // ───── Palabras ─────
 function viewWords() {
   const p = S.me();
   const list = Object.entries(p.words).filter(([id]) => ENTRIES[id]).sort((a, b) => b[1].at - a[1].at);
-  app.innerHTML = shell('palabras', `<section class="page"><h1>Mis palabras</h1>
-    <p class="lead">Has aprendido <b>${list.length}</b> palabras. Toca una para ver su detalle.</p>
-    <input class="search" placeholder="Buscar en inglés o español…" aria-label="Buscar">
+  app.innerHTML = shell('palabras', `<section class="page"><h1>${t('w.title')}</h1>
+    <p class="lead">${t('w.lead', { n: `<b>${list.length}</b>` })}</p>
+    <input class="search" placeholder="${tx('w.search')}" aria-label="${tx('w.searchLabel')}">
     <div class="wlist">${list.map(([id, w]) => { const e = ENTRIES[id]; return `<div class="wrow" data-q="${esc((e.w + ' ' + e.es).toLowerCase())}">
       <div class="wj">${en(`${e.w}=${e.id}`)}</div><div class="wr"></div><div class="we">${esc(e.es)}</div>
       <div class="lvl-dots" title="Nivel de memoria ${w.box}/7">${[1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= w.box ? 'on' : ''}"></i>`).join('')}</div>
-      ${!WORD_LESSON[id] || w.src === 'lectura' ? `<button class="icon rm" data-rm="${esc(id)}" title="Quitar del repaso" aria-label="Quitar del repaso">${icon('x')}</button>` : '<span></span>'}</div>`; }).join('') || '<p class="muted">Aún no hay palabras.</p>'}</div>
+      ${!WORD_LESSON[id] || w.src === 'lectura' ? `<button class="icon rm" data-rm="${esc(id)}" title="${tx('w.remove')}" aria-label="${tx('w.remove')}">${icon('x')}</button>` : '<span></span>'}</div>`; }).join('') || `<p class="muted">${t('w.none')}</p>`}</div>
   </section>`);
   const s = $('.search', app);
   s.oninput = () => { const v = s.value.toLowerCase().trim(); $$('.wrow', app).forEach(r => r.style.display = !v || r.dataset.q.includes(v) ? '' : 'none'); };
@@ -196,50 +196,50 @@ function viewProfile() {
   const lessons = Object.values(p.lessons).filter(l => l.done).length;
   const reads = Object.keys(p.readings).length;
   const days = Object.keys(p.days).sort().slice(-28);
-  const opt = (k, v, t) => `<option value="${v}" ${String(st[k]) === String(v) ? 'selected' : ''}>${t}</option>`;
+  const opt = (k, v, label) => `<option value="${v}" ${String(st[k]) === String(v) ? 'selected' : ''}>${esc(label)}</option>`;
   app.innerHTML = shell('perfil', `<section class="page">
-    <div class="prof-head"><span class="pav big">${esc(p.avatar)}</span><div><h1>${esc(p.name)}</h1><p class="muted">Aprendiendo desde ${new Date(p.created).toLocaleDateString('es-CL')}</p></div></div>
+    <div class="prof-head"><span class="pav big">${esc(p.avatar)}</span><div><h1>${esc(p.name)}</h1><p class="muted">${t('prof.since', { d: new Date(p.created).toLocaleDateString('es-CL') })}</p></div></div>
     <div class="boxes">
-      <div><b>${p.xp}</b><span>XP total</span></div><div><b>${S.streak()}</b><span>días de racha</span></div>
-      <div><b>${lessons}</b><span>lecciones</span></div><div><b>${Object.keys(p.words).length}</b><span>palabras</span></div>
-      <div><b>${reads}</b><span>lecturas</span></div>
+      <div><b>${p.xp}</b><span>${t('prof.xp')}</span></div><div><b>${S.streak()}</b><span>${t('prof.streak')}</span></div>
+      <div><b>${lessons}</b><span>${t('prof.lessons')}</span></div><div><b>${Object.keys(p.words).length}</b><span>${t('prof.words')}</span></div>
+      <div><b>${reads}</b><span>${t('prof.readings')}</span></div>
     </div>
-    ${days.length ? `<div class="spark" title="XP por día">${days.map(d => `<i style="height:${Math.min(100, 10 + p.days[d])}%" title="${d}: ${p.days[d]} XP"></i>`).join('')}</div>` : ''}
-    <h2>Ajustes</h2>
+    ${days.length ? `<div class="spark" title="${tx('prof.xpDay')}">${days.map(d => `<i style="height:${Math.min(100, 10 + p.days[d])}%" title="${d}: ${p.days[d]} XP"></i>`).join('')}</div>` : ''}
+    <h2>${t('prof.settings')}</h2>
     <div class="settings card">
-      <label>Sonido y voz<select data-set="sound">${opt('sound', true, 'Activado')}${opt('sound', false, 'Desactivado')}</select></label>
-      <label>Velocidad de la voz<select data-set="rate">${opt('rate', 0.7, 'Lenta')}${opt('rate', 0.9, 'Normal')}${opt('rate', 1.05, 'Natural')}</select></label>
-      <label>Tiempo límite al elegir en el repaso<select data-set="timer">${opt('timer', true, 'Sí (4 s)')}${opt('timer', false, 'No')}</select></label>
-      <label>Meta diaria<select data-set="goal">${opt('goal', 30, '30 XP, relajada')}${opt('goal', 50, '50 XP, normal')}${opt('goal', 100, '100 XP, intensa')}</select></label>
-      <label>Interfaz en inglés<select data-set="uiEn">${opt('uiEn', true, 'A medida que aprendo las palabras')}${opt('uiEn', false, 'Siempre en español')}</select></label>
-      <label>Desbloquear todo el camino<select data-set="unlockAll">${opt('unlockAll', false, 'No (en orden)')}${opt('unlockAll', true, 'Sí (elegir libremente)')}</select></label>
+      <label>${t('set.sound')}<select data-set="sound">${opt('sound', true, tx('set.on'))}${opt('sound', false, tx('set.off'))}</select></label>
+      <label>${t('set.rate')}<select data-set="rate">${opt('rate', 0.7, tx('set.slow'))}${opt('rate', 0.9, tx('set.normal'))}${opt('rate', 1.05, tx('set.natural'))}</select></label>
+      <label>${t('set.timer')}<select data-set="timer">${opt('timer', true, tx('set.yes') + ' (4 s)')}${opt('timer', false, tx('set.no'))}</select></label>
+      <label>${t('set.goal')}<select data-set="goal">${opt('goal', 30, '30 XP, ' + tx('set.easy'))}${opt('goal', 50, '50 XP, ' + tx('set.medium'))}${opt('goal', 100, '100 XP, ' + tx('set.hard'))}</select></label>
+      <label>${t('set.uiEn')}<select data-set="uiEn">${opt('uiEn', true, tx('set.uiEnOn'))}${opt('uiEn', false, tx('set.uiEnOff'))}</select></label>
+      <label>${t('set.unlock')}<select data-set="unlockAll">${opt('unlockAll', false, tx('set.unlockOff'))}${opt('unlockAll', true, tx('set.unlockOn'))}</select></label>
       ${!ttsAvailable() || !hasEnglishVoice() ? `<p class="muted small warn">${icon('alert')}Tu navegador no tiene una voz en inglés; la pronunciación puede no funcionar. Prueba con Chrome o Edge.</p>` : ''}
     </div>
-    <h2>Guardar y mover tu progreso</h2>
+    <h2>${t('prof.save')}</h2>
     <div class="card">
       <p class="small">Tu progreso vive en este navegador. Copia este código para respaldarlo o llevarlo a otro dispositivo (impórtalo en la pantalla de perfiles).</p>
       <textarea class="code" readonly>${S.exportProfile()}</textarea>
-      <div class="row"><button class="btn sm" id="copy">Copiar código</button><button class="btn sm ghost" id="dl">Descargar archivo</button></div>
+      <div class="row"><button class="btn sm" id="copy">${t('prof.copy')}</button><button class="btn sm ghost" id="dl">${t('prof.download')}</button></div>
     </div>
     <div class="row wrap">
-      <button class="btn ghost" id="switch">Cambiar de perfil</button>
-      <button class="btn ghost" id="rename">Cambiar nombre</button>
-      <a class="btn ghost" href="#/metodo">Cómo funciona el método</a>
-      <button class="btn danger" id="del">Borrar este perfil</button>
+      <button class="btn ghost" id="switch">${t('prof.switch')}</button>
+      <button class="btn ghost" id="rename">${t('prof.rename')}</button>
+      <a class="btn ghost" href="#/metodo">${t('path.method')}</a>
+      <button class="btn danger" id="del">${t('prof.delete')}</button>
     </div>
   </section>`);
   $$('[data-set]', app).forEach(s => s.onchange = () => {
     const v = s.value; S.setSetting(s.dataset.set, v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v);
-    toast('Guardado');
+    toast(tx('prof.saved'));
   });
-  $('#copy', app).onclick = () => { navigator.clipboard?.writeText($('.code', app).value).then(() => toast('Código copiado'), () => { $('.code', app).select(); }); };
+  $('#copy', app).onclick = () => { navigator.clipboard?.writeText($('.code', app).value).then(() => toast(tx('prof.copied')), () => { $('.code', app).select(); }); };
   $('#dl', app).onclick = () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([$('.code', app).value], { type: 'text/plain' }));
     a.download = `path-${p.name}.txt`; a.click();
   };
   $('#switch', app).onclick = () => { S.logout(); go('#/perfiles'); };
-  $('#rename', app).onclick = () => { const n = prompt('Nuevo nombre', p.name); if (n) { S.renameProfile(n); viewProfile(); } };
+  $('#rename', app).onclick = () => { const n = prompt(tx('prof.newName'), p.name); if (n) { S.renameProfile(n); viewProfile(); } };
   $('#del', app).onclick = () => { if (confirm(`¿Borrar el perfil «${p.name}» y todo su progreso? No se puede deshacer.`)) { S.deleteProfile(p.id); go('#/perfiles'); } };
 }
 
