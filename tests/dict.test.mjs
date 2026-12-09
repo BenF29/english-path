@@ -121,7 +121,7 @@ test("can't y won't se expanden a can not y will not", () => {
 });
 
 test('una palabra desconocida queda sin entrada aunque parezca una forma', () => {
-  assert.equal(tokenize('pilots')[0].entry, null);
+  assert.equal(tokenize('zeppelins')[0].entry, null);
   assert.equal(tokenize('shes')[0].entry, null);
   const [t] = tokenize("zed'll");
   assert.equal(t.label, 'contracción de zed will');
@@ -143,7 +143,7 @@ test('ortografía solo si la palabra es larga y casi igual', () => {
 
 test('answerDiff: la palabra que falta al principio, el empate y los límites de distancia', () => {
   assert.deepEqual(answerDiff('am a student', 'I am a student.').segs, [['＿', true], ['am', false], ['a', false], ['student', false]]);
-  assert.deepEqual(answerDiff('I am a pilot', ['I am a teacher.', 'I am a doctor.']).tips, ['«pilot» debería ser «teacher».']);
+  assert.deepEqual(answerDiff('I am a zeppelin', ['I am a teacher.', 'I am a doctor.']).tips, ['«zeppelin» debería ser «teacher».']);
   assert.deepEqual(answerDiff('I is', 'I am').tips, ['«is» debería ser «am».']);
   assert.equal(answerDiff('You is a teacher', 'I am a teacher.'), null);
   assert.equal(answerDiff('Hello you are Ana or Tom', 'Hello, I am Ana and Tom.'), null);

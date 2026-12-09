@@ -3,11 +3,13 @@
 // - cada lección usa solo palabras ya introducidas (i+1) y no usa contracciones antes de enseñarlas
 // - estructura de los pasos y de las preguntas de las lecturas
 // - cobertura de vocabulario de cada lectura en el punto del camino indicado por `after`
+// - forma de los videos y que todas sus palabras estén en el diccionario
 
 import { ENTRIES, lookup, tokenize, tokEntries } from '../js/dict.js';
 import { LESSONS as ALL_LESSONS, CONTRACTIONS_FROM } from '../js/data/curriculum.js';
 import { STEPS as ALL_STEPS } from '../js/data/lessons/index.js';
 import ALL_READINGS from '../js/data/readings.js';
+import ALL_CLIPS from '../js/data/clips/index.js';
 
 const curly = s => [...String(s).matchAll(/\{([^}]+)\}/g)].map(m => m[1]);
 const firsts = list => (list || []).map(x => x[0]);
@@ -104,7 +106,25 @@ function checkReading(ctx, r) {
   r.questions.forEach((q, k) => checkQuestion(ctx, `${r.id} pregunta ${k}`, q, n));
 }
 
-export function validate({ STEPS = ALL_STEPS, READINGS = ALL_READINGS, LESSONS = ALL_LESSONS } = {}) {
+// Videos: audio real, así que no se exige cobertura; sí que cada palabra esté en el diccionario (vocab o vocab_extra)
+function checkClip(ctx, c) {
+  if (!/^v-[a-z0-9-]+$/.test(c.id)) ctx.err(c.id, 'el id de un video es «v-» + minúsculas, números y guiones');
+  if (!/^[\w-]{11}$/.test(c.yt || '')) ctx.err(c.id, `yt no es un id de video de YouTube: ${c.yt}`);
+  if (!(c.from >= 0 && c.from < c.to)) ctx.err(c.id, 'from y to deben ser segundos, con from < to');
+  if (!['A1', 'A2'].includes(c.level)) ctx.err(c.id, `level debe ser A1 o A2: ${c.level}`);
+  if (!c.title || !c.es || !c.topic) ctx.err(c.id, 'faltan title, es o topic');
+  if (ctx.index[c.after] === undefined) ctx.err(c.id, `after desconocido: ${c.after}`);
+  const sents = c.paras.flat();
+  for (const s of sents) if (!s[1]) ctx.err(c.id, `oración sin traducción: ${s[0]}`);
+  const texts = [c.title, ...firsts(sents), ...c.questions.flatMap(q => [q.qen, ...(q.optsEn ? q.opts : []), ...curly(q.why)]), ...curly(c.note)];
+  for (const text of texts.filter(Boolean)) checkText(ctx, c.id, text, new Set(), true);
+  c.questions.forEach((q, k) => {
+    if (q.t !== 'mc') ctx.err(`${c.id} pregunta ${k}`, 'los videos solo admiten preguntas mc');
+    checkQuestion(ctx, `${c.id} pregunta ${k}`, q, sents.length);
+  });
+}
+
+export function validate({ STEPS = ALL_STEPS, READINGS = ALL_READINGS, LESSONS = ALL_LESSONS, CLIPS = ALL_CLIPS } = {}) {
   const errors = [], warns = [];
   const ctx = {
     lessons: LESSONS, index: Object.fromEntries(LESSONS.map((l, i) => [l.id, i])),
@@ -117,6 +137,11 @@ export function validate({ STEPS = ALL_STEPS, READINGS = ALL_READINGS, LESSONS =
     if (ids.has(r.id)) ctx.err(r.id, 'id de lectura duplicado');
     ids.add(r.id);
     checkReading(ctx, r);
+  }
+  for (const c of CLIPS) {
+    if (ids.has(c.id)) ctx.err(c.id, 'id de video duplicado');
+    ids.add(c.id);
+    checkClip(ctx, c);
   }
   return { errors, warns };
 }

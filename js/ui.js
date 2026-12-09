@@ -26,6 +26,7 @@ const ICONS = {
   review: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/>',
   cards: '<rect x="3" y="7" width="13" height="14" rx="2.5"/><path d="M8 3h10.5A2.5 2.5 0 0 1 21 5.5V16"/>',
   flame: '<path d="M12 3c.8 3.6 5 5.6 5 10.5a5 5 0 0 1-10 0c0-2.2 1-3.8 2.2-4.8.2 1.6.9 2.6 1.9 3.1-.2-3 .2-5.8.9-8.8z"/>',
+  video: '<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z" fill="currentColor"/>',
   play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',

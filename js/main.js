@@ -6,6 +6,7 @@ import * as S from './state.js';
 import { play, savedRun, grammarSteps } from './lesson.js';
 import READINGS from './data/readings.js';
 import { renderList, renderReading } from './reader.js';
+import { renderClipList, renderClip } from './clips.js';
 import { ttsAvailable, hasEnglishVoice } from './tts.js';
 import { esc, $, $$, en, rich, toast, closePop, icon, WORD_LESSON } from './ui.js';
 import { t, tx } from './uitext.js';
@@ -18,7 +19,7 @@ function shell(active, inner) {
   const due = S.dueWords().length;
   const goal = S.settings().goal, today = S.xpToday();
   const pct = Math.min(100, Math.round(100 * today / goal));
-  const nav = [['camino', 'route'], ['lecturas', 'book'], ['repaso', 'review'], ['palabras', 'cards']];
+  const nav = [['camino', 'route'], ['lecturas', 'book'], ['videos', 'video'], ['repaso', 'review'], ['palabras', 'cards']];
   return `<header class="top">
       <a class="logo" href="#/camino">Path</a>
       <nav class="nav">${nav.map(([k, ic]) => `<a href="#/${k}" class="${active === k ? 'on' : ''}"><span class="nic">${icon(ic)}</span><span class="nt">${t('nav.' + k)}</span>${k === 'repaso' && due ? `<span class="badge">${due}</span>` : ''}</a>`).join('')}</nav>
@@ -194,7 +195,7 @@ function viewWords() {
 function viewProfile() {
   const p = S.me(), st = S.settings();
   const lessons = Object.values(p.lessons).filter(l => l.done).length;
-  const reads = Object.keys(p.readings).length;
+  const reads = Object.keys(p.readings).filter(id => id[0] === 'r').length;   // sin los videos (ids «v…»)
   const days = Object.keys(p.days).sort().slice(-28);
   const opt = (k, v, label) => `<option value="${v}" ${String(st[k]) === String(v) ? 'selected' : ''}>${esc(label)}</option>`;
   app.innerHTML = shell('perfil', `<section class="page">
@@ -305,6 +306,8 @@ function route() {
     }
     case 'lecturas': app.innerHTML = shell('lecturas', '<div id="rl"></div>'); return renderList($('#rl'));
     case 'lectura': app.innerHTML = shell('lecturas', '<div id="rd"></div>'); return renderReading($('#rd'), arg);
+    case 'videos': app.innerHTML = shell('videos', '<div id="cl"></div>'); return renderClipList($('#cl'));
+    case 'video': app.innerHTML = shell('videos', '<div id="cl"></div>'); return renderClip($('#cl'), arg);
     case 'repaso': return viewReview();
     case 'palabras': return viewWords();
     case 'perfil': return viewProfile();

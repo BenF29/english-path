@@ -20,8 +20,8 @@ test('detecta una palabra que la lección todavía no enseñó', () => {
 });
 
 test('detecta una palabra que no está en el diccionario', () => {
-  const r = withSteps('u1l1', [{ t: 'dictation', en: 'I am a pilot.', es: 'Soy piloto.' }]);
-  assert.ok(has(r, /u1l1.*«pilot».*diccionario/), r.errors.join('\n'));
+  const r = withSteps('u1l1', [{ t: 'dictation', en: 'I am a zeppelin.', es: 'Soy piloto.' }]);
+  assert.ok(has(r, /u1l1.*«zeppelin».*diccionario/), r.errors.join('\n'));
 });
 
 test('detecta una contracción antes de la lección que las enseña', () => {
@@ -83,10 +83,10 @@ test('las evidencias van de 0 a la última oración', () => {
 });
 
 test('detecta palabras del currículo repetidas o fuera del diccionario', () => {
-  const lessons = LESSONS.map((l, i) => i === 1 ? { ...l, words: [...l.words, 'pilot'], later: [...l.later, 'student'] } : l);
+  const lessons = LESSONS.map((l, i) => i === 1 ? { ...l, words: [...l.words, 'zeppelin'], later: [...l.later, 'student'] } : l);
   const r = validate({ LESSONS: lessons });
   assert.ok(has(r, /u1l2.*«student» ya se introdujo en u1l1/), r.errors.join('\n'));
-  assert.ok(has(r, /u1l2.*«pilot» no está en el diccionario/), r.errors.join('\n'));
+  assert.ok(has(r, /u1l2.*«zeppelin» no está en el diccionario/), r.errors.join('\n'));
 });
 
 test('detecta lecturas mal ubicadas o con preguntas desconocidas, y avisa si son difíciles', () => {

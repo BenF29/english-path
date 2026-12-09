@@ -8,11 +8,13 @@
 // ＿ es el hueco de los ejercicios de completar.
 
 import { VOCAB } from './data/vocab.js';
+import { VOCAB_EXTRA } from './data/vocab_extra.js';
 
 export const ENTRIES = {};          // id -> entrada
 const BY_W = {};                    // palabra en minúscula -> entrada
 
-for (const [w, es, pos, note, id0] of VOCAB) {
+// las de VOCAB_EXTRA (solo en los videos) van después: con la misma escritura, gana la del camino
+for (const [w, es, pos, note, id0] of [...VOCAB, ...VOCAB_EXTRA]) {
   const id = id0 || w;
   if (ENTRIES[id]) { ENTRIES[id].dup = true; continue; }
   ENTRIES[id] = { id, w, es, pos, note: note || '' };

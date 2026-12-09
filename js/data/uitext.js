@@ -8,6 +8,7 @@ export const UI = {
   // navegación y barra superior
   'nav.camino': { es: 'Camino', en: 'Path' },
   'nav.lecturas': { es: 'Lecturas', en: 'Reading' },
+  'nav.videos': { es: 'Videos', en: 'Listening' },
   'nav.repaso': { es: 'Repaso', en: 'Review' },
   'nav.palabras': { es: 'Palabras', en: 'Words' },
   'top.streak': { es: 'Racha de días', en: 'Days in a row' },
