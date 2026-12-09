@@ -134,3 +134,36 @@ Reglas para que las preguntas midan gramática y no se resuelvan descartando:
 - `ev`: índice global (desde 0, contando todas las oraciones) de la oración con la respuesta; se resalta en el feedback.
 - `qen` y `optsEn` funcionan como en las lecciones. Los enunciados `tf` van en afirmativo.
 - `level` y su nombre están en `LEVELS` (`js/reader.js`).
+
+## Videos (`js/data/clips/`)
+
+Tests de comprensión auditiva A1 y A2 que el canal **Test-English** publica en YouTube. Cada video es un clip: se reproduce con el reproductor incrustado (sin subtítulos), se responden sus preguntas y después se muestra el guión clicable con traducción. Un archivo por tanda (`a1-1.js`, `a2-1.js`…), reunidos en `clips/index.js`.
+
+```js
+{ id: 'v-kathys-job', yt: '74YodDumGWc', from: 1.5, to: 121.5, level: 'A1', after: 'u4l3', topic: 'trabajo',
+  title: "Kathy's job", es: 'El trabajo de Kathy',
+  paras: [[
+    ["I work at a hospital. I'm not a doctor or a nurse.", 'Trabajo en un hospital. No soy médica ni enfermera.', 'Kathy'],   // tercer elemento: quién habla
+  ]],
+  questions: [{ t: 'mc', qen: "What is Katherine's job?", q: '¿En qué trabaja Katherine?', optsEn: true,
+    opts: ['computer technician', 'nurse', 'receptionist'], a: 0, ev: [0, 1], why: '…' }],
+  note: 'opcional: un punto de gramática (admite {inglés} y **negrita**)' }
+```
+
+- `id`: `v-` + el título en minúsculas con guiones. `yt`: id del video. `from` y `to` (segundos): desde un poco antes de que empiece a hablar hasta un poco después de la última frase, sin la presentación ni el cierre del canal.
+- `level`: `A1` o `A2`, como lo marca el título del video; la lista se agrupa por nivel. `after`: lección del camino que cubre la gramática principal del video (ordena la lista y sugiere cuándo verlo).
+- `questions`: las preguntas que el canal pone en la descripción del video, con sus alternativas, en inglés (`qen`, `optsEn: true`) y su traducción en `q`. Si la pregunta depende de un mapa o dibujo del video, las alternativas son las letras (`['A', 'B', 'C']`). Verdadero o falso → `opts: ['True', 'False']`; completar → el hueco es `＿` en `qen`; elegir dos → alternativas de a pares. Si el video no trae preguntas, se escriben 5 sobre el guión. La respuesta la decide el guión (el canal no la publica en YouTube); `ev` marca las oraciones que la contienen.
+- El guión sale de los **subtítulos automáticos** del video (el guión oficial está en test-english.com, que bloquea las descargas automáticas): se puntúa, se corrigen los errores que el contexto deja claros y se omite lo que quede en duda. Una oración por cada idea, agrupadas en párrafos.
+- A diferencia de las lecturas, el audio es real y no se exige cobertura: cada palabra debe estar en el diccionario, y las que el camino no enseña van en el `WORDS` de su tanda (mismo formato que `vocab.js`; `js/data/vocab_extra.js` las reúne). Las formas irregulares se anotan como siempre (`went=go`).
+- `tools/check-clips.mjs` revisa que los videos sigan en YouTube, se puedan incrustar y tengan una sola pista de audio.
+
+Para trabajar un video se bajan, a una carpeta que git no sigue, sus subtítulos y su descripción (y el video solo si hace falta ver un mapa o dibujo):
+
+```sh
+yt-dlp --skip-download --write-auto-subs --sub-langs en --sub-format json3 --write-info-json -o "%(id)s" -- "https://www.youtube.com/watch?v=ID"
+yt-dlp -f "b[height<=360]" -o "%(id)s.%(ext)s" -- ID && ffmpeg -ss 30 -i ID.mp4 -frames:v 1 cuadro.png
+```
+
+Cada evento de los subtítulos trae `tStartMs`, `dDurationMs` y el texto. Pedir muchos videos seguidos a YouTube activa su control anti-bots por unas horas: conviene espaciar las descargas.
+
+Si YouTube no entrega los subtítulos (error 429), se puede transcribir el audio con faster-whisper (modelo `medium`, con puntuación y buena precisión en estos audios); la altura de la voz de cada segmento ayuda a separar a un hablante de otro. Así se hizo `v-what-are-they-wearing`.

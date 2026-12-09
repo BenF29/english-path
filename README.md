@@ -11,6 +11,7 @@ Aplicación web interactiva para aprender inglés desde el español. Usa el mism
   - Cada lección usa solo palabras ya enseñadas más las nuevas (i+1).
   - **⏩ Ya lo sé**: una prueba corta por unidad para saltar lo que ya sabes.
 - **Lecturas graduadas** con preguntas de comprensión y modo **🎧 Escuchar primero**.
+- **Videos**: tests de comprensión auditiva A1 y A2 de Test-English en YouTube. Suena el video sin subtítulos, respondes sus preguntas y después ves el guión clicable con traducción y las partes clave resaltadas.
 - **Diccionario clicable**: toca cualquier palabra en inglés para ver su significado; las contracciones muestran sus dos palabras.
 - **Repaso espaciado** (sistema Leitner: 1, 3, 7, 16, 35… días) de vocabulario y gramática.
 - **Interfaz que pasa a inglés** a medida que aprendes sus palabras.
@@ -26,6 +27,7 @@ Es un sitio estático, sin dependencias ni paso de compilación (HTML, CSS y mó
 python3 -m http.server 8000   # luego abre http://localhost:8000
 node tools/validate.mjs -w    # valida el contenido (-w muestra también las advertencias)
 node --test tests/            # pruebas del diccionario, el corrector y el validador
+node tools/check-clips.mjs    # ¿siguen en YouTube los videos?
 ```
 
-El formato del contenido (lecciones, vocabulario, lecturas) está en [docs/FORMATO.md](docs/FORMATO.md).
+El formato del contenido (lecciones, vocabulario, lecturas, videos) está en [docs/FORMATO.md](docs/FORMATO.md).
