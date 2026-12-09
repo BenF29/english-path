@@ -183,3 +183,9 @@ test('los personajes masculinos nuevos hablan con la voz de hombre', () => {
   for (const who of ['Jack', 'Ben', 'Mateo', 'Daniel']) assert.equal(voiceOf(who), 'm', who);
   assert.equal(voiceOf('Mia'), 'f');
 });
+
+test('-es solo tras s, x, z, ch, sh u o: hates es hate, no hat', () => {
+  assert.equal(tokenize('hates')[0].entry.id, 'hate');
+  assert.equal(tokenize('watches')[0].entry.id, 'watch');
+  assert.equal(tokenize('goes')[0].entry.id, 'go');
+});

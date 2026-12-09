@@ -43,16 +43,18 @@ function splitContraction(word) {
   return [tail === "n't" ? NEG_BASE[base] || base : base, TAIL[tail]];
 }
 
-const REGULAR = [['ies', 'y'], ['es', ''], ['s', '']];
+// -es solo tras s, x, z, ch, sh y o (watches, goes); si no, hates sería «hat» + es
+const REGULAR = [['ies', 'y', /./], ['es', '', /(s|x|z|ch|sh|o)$/], ['s', '', /./]];
 const FORM_LABEL = { n: 'plural', v: '3.ª persona (he, she, it)' };
 // -ing, -ed, -er, -est: la base tal cual, con la e muda (making), sin la consonante doblada (stopped) o con y (studied)
 const SUFFIXES = [['ing', 'v', 'forma -ing'], ['ed', 'v', 'pasado'], ['est', 'adj', 'superlativo'], ['er', 'adj', 'comparativo']];
 const stems = b => [b, b + 'e', b.at(-1) === b.at(-2) && b.slice(0, -1), b.endsWith('i') && b.slice(0, -1) + 'y'].filter(Boolean);
 function regularForm(word) {
   const w = word.toLowerCase();
-  for (const [end, add] of REGULAR) {
-    if (!w.endsWith(end)) continue;
-    const e = lookup(w.slice(0, -end.length) + add);
+  for (const [end, add, after] of REGULAR) {
+    const b = w.slice(0, -end.length);
+    if (!w.endsWith(end) || !after.test(b)) continue;
+    const e = lookup(b + add);
     if (e && FORM_LABEL[e.pos]) return { entry: e, label: FORM_LABEL[e.pos] };
   }
   for (const [end, pos, label] of SUFFIXES) {
