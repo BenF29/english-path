@@ -64,7 +64,7 @@ export default {
     { t: 'mc', q: '¿Dónde está el hermano de Sam?', opts: ['En Brasil', 'En Argentina', 'En la casa'], a: 0,
       why: '{has gone to Brazil}: se fue y está allá.' },
     { t: 'write', es: 'Nunca he comido pescado.', en: 'I have never eaten fish.' },
-    { t: 'answer', en: 'Have you ever been to Peru?', a: ['Yes, I have.', "No, I haven't."], why: "Respuesta corta: {Yes, I have.} o {No, I haven't.}" },
+    { t: 'answer', q: 'Responde sí o no con una respuesta corta (no basta con Yes o No).', en: 'Have you ever been to Peru?', a: ['Yes, I have.', "No, I haven't."], why: "Respuesta corta: {Yes, I have.} o {No, I haven't.}" },
     { t: 'dictation', en: 'Have you ever been to London?', es: '¿Alguna vez has ido a Londres?' },
   ],
 
@@ -196,7 +196,7 @@ export default {
       why: 'Max dice {when I was ten}: con un momento terminado, pasado.' },
     { t: 'write', es: 'Fui a Perú el año pasado.', en: 'I went to Peru last year.' },
     { t: 'write', es: 'Somos amigos desde 2015.', en: 'We have been friends since 2015.' },
-    { t: 'answer', en: 'How long have you lived in your house?', pat: ['for', 'since'], a: ['I have lived here for ten years.'], why: 'Responde con {I have lived here} + **for** o **since**.' },
+    { t: 'answer', q: 'Di cuánto tiempo, con una oración completa.', en: 'How long have you lived in your house?', pat: ['for', 'since'], a: ['I have lived here for ten years.'], why: 'Responde con {I have lived here} + **for** o **since**.' },
     { t: 'dictation', en: 'I have been to Peru twice. I went there last year.', es: 'He ido a Perú dos veces. Fui el año pasado.' },
   ],
 };

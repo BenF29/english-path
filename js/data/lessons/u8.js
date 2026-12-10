@@ -50,7 +50,7 @@ export default {
       why: "Carmen dice {There isn't any bread.} Y como **bread** es incontable, va {isn't}." },
     { t: 'write', es: 'No tengo fruta.', en: "I don't have any fruit.", alt: ["I don't have fruit."] },
     { t: 'write', es: 'Hay huevos en la cocina.', en: 'There are some eggs in the kitchen.', alt: ['There are eggs in the kitchen.'] },
-    { t: 'answer', en: 'What do you have in your kitchen?', pat: ['some'], a: ['I have some rice and some eggs.'], why: '**some** + lo que tienes: {some bread}, {some eggs}…' },
+    { t: 'answer', q: 'Di comida que tienes, con una oración completa.', en: 'What do you have in your kitchen?', pat: ['some'], a: ['I have some rice and some eggs.'], why: '**some** + lo que tienes: {some bread}, {some eggs}…' },
     { t: 'dictation', en: 'Do you have any bread?', es: '¿Tienes pan?' },
   ],
 
@@ -104,8 +104,8 @@ export default {
       why: "Sofía dice {There are a few.} Solo unas pocas." },
     { t: 'write', es: 'No tomo mucho café.', en: "I don't drink much coffee.", alt: ["I don't drink a lot of coffee."] },
     { t: 'write', es: 'Quiero un poco de leche.', en: 'I want a little milk.' },
-    { t: 'answer', en: 'How much water do you drink?', pat: ['I drink'], a: ['I drink a lot of water.'], why: '{I drink a lot of water.} o con envases: {I drink four glasses of water.}' },
-    { t: 'answer', en: 'How many cups of coffee do you drink every day?', pat: ['I drink'], a: ['I drink two cups of coffee.', "I don't drink coffee."], why: '**cups** se cuentan: {two cups of coffee}, {a cup of coffee}.' },
+    { t: 'answer', q: 'Di una cantidad, con una oración completa.', en: 'How much water do you drink?', pat: ['I drink', 'I do not drink'], a: ['I drink a lot of water.'], why: '{I drink a lot of water.} o con envases: {I drink four glasses of water.}' },
+    { t: 'answer', q: 'Di cuántas, con una oración completa.', en: 'How many cups of coffee do you drink every day?', pat: ['I drink', 'I do not drink'], a: ['I drink two cups of coffee.', "I don't drink coffee."], why: '**cups** se cuentan: {two cups of coffee}, {a cup of coffee}.' },
     { t: 'dictation', en: 'How many eggs do we have?', es: '¿Cuántos huevos tenemos?' },
   ],
 
@@ -164,7 +164,7 @@ export default {
       why: 'Olivia pide {a cup of coffee} y {a glass of orange juice}.' },
     { t: 'write', es: 'Quisiera un café, por favor.', en: "I'd like a coffee, please.", alt: ["I'd like a cup of coffee, please."] },
     { t: 'write', es: '¿Cuánto cuestan los zapatos?', en: 'How much are the shoes?', alt: ['How much do the shoes cost?'] },
-    { t: 'answer', en: 'What would you like?', pat: ['I would like'], a: ["I'd like a coffee, please."], why: "**I'd like** + lo que quieres + {please}." },
+    { t: 'answer', q: 'Pide algo para comer o beber, con una oración completa.', en: 'What would you like?', pat: ['I would like'], a: ["I'd like a coffee, please."], why: "**I'd like** + lo que quieres + {please}." },
     { t: 'dictation', en: 'How much are these shoes?', es: '¿Cuánto cuestan estos zapatos?' },
   ],
 };

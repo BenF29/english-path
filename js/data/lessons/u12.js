@@ -58,8 +58,8 @@ export default {
     { t: 'mc', qen: 'Who answered the phone?', q: '¿Quién contestó el teléfono?', optsEn: true, opts: ['A woman.', 'A man.', 'Ana.'], a: 0, why: '{A woman answered.}' },
     { t: 'write', es: 'Hacía frío, así que nos quedamos en la casa.', en: 'It was cold, so we stayed home.', alt: ['It was cold, so we stayed at home.'] },
     { t: 'write', es: 'Llegué tarde porque perdí las llaves.', en: 'I arrived late because I lost my keys.', alt: ['I was late because I lost my keys.'] },
-    { t: 'answer', en: 'Why are you learning English?', pat: ['because'], a: ['Because I want to travel.'], why: 'Responde con **because** + la causa.' },
-    { t: 'answer', en: 'What did you do last weekend?', pat: ['first', 'then'], a: ['First, I cleaned my house. Then I went to the park.'], why: 'Cuéntalo en orden con **first** y **then**.' },
+    { t: 'answer', q: 'Da una razón.', en: 'Why are you learning English?', pat: ['because'], a: ['Because I want to travel.'], why: 'Responde con **because** + la causa.' },
+    { t: 'answer', q: 'Cuenta dos cosas que hiciste, en orden.', en: 'What did you do last weekend?', pat: ['first', 'then'], a: ['First, I cleaned my house. Then I went to the park.'], why: 'Cuéntalo en orden con **first** y **then**.' },
     { t: 'dictation', en: 'It was late, so we went home.', es: 'Era tarde, así que nos fuimos a la casa.' },
   ],
 
@@ -117,7 +117,7 @@ export default {
     { t: 'write', es: 'Estaba lloviendo.', en: 'It was raining.' },
     { t: 'write', es: 'No estábamos escuchando.', en: "We weren't listening." },
     { t: 'write', es: 'Oí un ruido.', en: 'I heard a noise.' },
-    { t: 'answer', en: 'What were you doing last night?', pat: ['I was'], a: ['I was having dinner.'], why: 'Responde con **I was** + verbo con -ing.' },
+    { t: 'answer', q: 'Di una actividad, en el mismo tiempo verbal que la pregunta.', en: 'What were you doing last night?', pat: ['I was'], a: ['I was having dinner.'], why: 'Responde con **I was** + verbo con -ing.' },
     { t: 'dictation', en: 'We were walking home and it was raining.', es: 'Íbamos caminando a la casa y estaba lloviendo.' },
   ],
 
@@ -183,7 +183,7 @@ export default {
       why: '{I stopped and called the police.}' },
     { t: 'write', es: 'Estaba durmiendo cuando sonó el teléfono.', en: 'I was sleeping when=when-conj the phone rang.', alt: ['When=when-conj the phone rang, I was sleeping.'] },
     { t: 'write', es: 'Mientras caminaba a la casa, oí un ruido.', en: 'While I was walking home, I heard a noise.', alt: ['I heard a noise while I was walking home.'] },
-    { t: 'answer', en: 'What were you doing at seven this morning?', pat: ['I was'], a: ['I was having breakfast.'], why: 'Lo que estaba pasando en ese momento va en pasado continuo: {I was} + verbo con -ing.' },
+    { t: 'answer', q: 'Di una actividad, en el mismo tiempo verbal que la pregunta.', en: 'What were you doing at seven this morning?', pat: ['I was'], a: ['I was having breakfast.'], why: 'Lo que estaba pasando en ese momento va en pasado continuo: {I was} + verbo con -ing.' },
     { t: 'dictation', en: 'I was cooking when=when-conj the phone rang.', es: 'Estaba cocinando cuando sonó el teléfono.' },
   ],
 };

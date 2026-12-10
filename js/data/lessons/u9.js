@@ -50,7 +50,7 @@ export default {
       why: 'Jack dice {I love playing soccer.}' },
     { t: 'write', es: 'Me gusta nadar.', en: 'I like swimming.', alt: ['I like to swim.'] },
     { t: 'write', es: 'Odio levantarme temprano.', en: 'I hate getting up early.', alt: ['I hate to get up early.'] },
-    { t: 'answer', en: 'What do you like doing on the weekend?', pat: ['I like', 'I love', 'I enjoy'], a: ['I like playing soccer.', 'I love reading.'], why: '**like / love / enjoy** + verbo con **-ing**.' },
+    { t: 'answer', q: 'Di una actividad, con una oración completa.', en: 'What do you like doing on the weekend?', pat: ['I like', 'I love', 'I enjoy'], a: ['I like playing soccer.', 'I love reading.'], why: '**like / love / enjoy** + verbo con **-ing**.' },
     { t: 'dictation', en: "I don't like getting up early.", es: 'No me gusta levantarme temprano.' },
   ],
 
@@ -106,7 +106,7 @@ export default {
       why: 'Kate dice {I see him every day.}' },
     { t: 'write', es: 'Lo llamo todos los días.', en: 'I call him every day.' },
     { t: 'write', es: 'Ella nos visita los domingos.', en: 'She visits us on Sundays.' },
-    { t: 'answer', en: 'Who do you call every day?', pat: ['I call'], a: ['I call my mother every day.', 'I call her every day.'], why: '**I call** + la persona o su pronombre: {him}, {her}, {them}.' },
+    { t: 'answer', q: 'Di una persona, con una oración completa.', en: 'Who do you call every day?', pat: ['I call'], a: ['I call my mother every day.', 'I call her every day.'], why: '**I call** + la persona o su pronombre: {him}, {her}, {them}.' },
     { t: 'dictation', en: 'I visit them every Sunday.', es: 'Los visito todos los domingos.' },
   ],
 
@@ -162,8 +162,8 @@ export default {
       why: 'Max dice {I think London is very expensive.}' },
     { t: 'write', es: 'Quiero aprender inglés.', en: 'I want to learn English.' },
     { t: 'write', es: '¿Te gustaría venir?', en: 'Would you like to come?' },
-    { t: 'answer', en: 'What would you like to do next year?', pat: ['I would like to', 'I want to'], a: ["I'd like to travel."], why: "{I'd like to} o {I want to} + verbo." },
-    { t: 'answer', en: 'Would you like to come with us?', a: ["Yes, I'd love to.", "Sorry, I can't."], why: "Acepta con {Yes, I'd love to.} o rechaza con {Sorry, I can't.}" },
+    { t: 'answer', q: 'Di un plan, con una oración completa.', en: 'What would you like to do next year?', pat: ['I would like to', 'I want to'], a: ["I'd like to travel."], why: "{I'd like to} o {I want to} + verbo." },
+    { t: 'answer', q: 'Acepta o rechaza la invitación, con una oración completa.', en: 'Would you like to come with us?', a: ["Yes, I'd love to.", "Sorry, I can't."], why: "Acepta con {Yes, I'd love to.} o rechaza con {Sorry, I can't.}" },
     { t: 'dictation', en: "I'd like to travel the world.", es: 'Me gustaría viajar por el mundo.' },
   ],
 };

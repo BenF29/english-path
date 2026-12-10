@@ -61,7 +61,7 @@ export default {
       why: 'Sofía dice {I have to do my homework, and then I have to wash the dishes.}' },
     { t: 'write', es: 'Tengo que trabajar el sábado.', en: 'I have to work on Saturday.' },
     { t: 'write', es: 'No tienes que venir.', en: "You don't have to come." },
-    { t: 'answer', en: 'What do you have to do at home?', pat: ['I have to'], a: ['I have to wash the dishes.'], why: 'Responde con {I have to} + lo que haces.' },
+    { t: 'answer', q: 'Di una tarea de la casa, con una oración completa.', en: 'What do you have to do at home?', pat: ['I have to'], a: ['I have to wash the dishes.'], why: 'Responde con {I have to} + lo que haces.' },
     { t: 'dictation', en: 'She has to tidy her room every Saturday.', es: 'Ella tiene que ordenar su pieza todos los sábados.' },
   ],
 
@@ -126,7 +126,7 @@ export default {
       why: "No es necesario, es gratis: {No, he doesn't.} Con **mustn't** sería que tiene prohibido pagar." },
     { t: 'write', es: 'Está prohibido fumar aquí.', en: "You mustn't smoke here.", alt: ["You aren't allowed to smoke here."] },
     { t: 'write', es: 'No tienes que traer tu pasaporte.', en: "You don't have to bring your passport." },
-    { t: 'answer', en: 'What do you have to wear on a bike?', pat: ['helmet'], a: ['I have to wear a helmet.', 'You must wear a helmet.'], why: 'Con {have to} o {must} + {wear a helmet}.' },
+    { t: 'answer', q: 'Di qué hay que ponerse, con una oración completa.', en: 'What do you have to wear on a bike?', pat: ['helmet'], a: ['I have to wear a helmet.', 'You must wear a helmet.'], why: 'Con {have to} o {must} + {wear a helmet}.' },
     { t: 'dictation', en: "You mustn't touch it. It's dangerous.", es: 'No lo toques. Es peligroso.' },
   ],
 
@@ -188,7 +188,7 @@ export default {
       why: 'Pedro dice {You should go home and rest.}' },
     { t: 'write', es: 'Deberías descansar.', en: 'You should rest.' },
     { t: 'write', es: '¿Qué debería hacer?', en: 'What should I do?' },
-    { t: 'answer', en: 'I feel tired all the time. What should I do?', pat: ['you should', 'you shouldn\'t'], a: ['You should sleep more.'], why: 'Da un consejo con {You should} + verbo.' },
+    { t: 'answer', q: 'Da un consejo.', en: 'I feel tired all the time. What should I do?', pat: ['you should', 'you shouldn\'t'], a: ['You should sleep more.'], why: 'Da un consejo con {You should} + verbo.' },
     { t: 'dictation', en: "You shouldn't drink so much coffee.", es: 'No deberías tomar tanto café.' },
   ],
 };

@@ -61,7 +61,7 @@ export default {
     { t: 'write', es: 'Vamos a viajar pronto.', en: "We're going to travel soon." },
     { t: 'write', es: 'Mañana no voy a trabajar.', en: "I'm not going to work tomorrow.", alt: ["Tomorrow I'm not going to work.", "Tomorrow, I'm not going to work."] },
     { t: 'write', es: '¡Mira! Va a llover.', en: "Look! It's going to rain." },
-    { t: 'answer', en: 'What are you going to do this weekend?', pat: ['going to'], a: ["I'm going to visit my family."], why: 'Responde con {I\'m going to} + verbo.' },
+    { t: 'answer', q: 'Di un plan, con una oración completa.', en: 'What are you going to do this weekend?', pat: ['going to'], a: ["I'm going to visit my family."], why: 'Responde con {I\'m going to} + verbo.' },
     { t: 'dictation', en: "She's going to pass the exam.", es: 'Va a aprobar la prueba.' },
   ],
 
@@ -122,7 +122,7 @@ export default {
     { t: 'write', es: 'Probablemente lloverá mañana.', en: 'It will probably rain tomorrow.', alt: ["It'll probably rain tomorrow.", 'Tomorrow it will probably rain.'] },
     { t: 'write', es: 'Te ayudo.', en: "I'll help you." },
     { t: 'write', es: 'No me voy a olvidar, te lo prometo.', en: "I won't forget, I promise.", alt: ["I won't forget. I promise."] },
-    { t: 'answer', en: 'Will it rain tomorrow?', pat: ['it will', "it won't"], a: ['Yes, it will.', "No, it won't."], why: 'Respuesta corta con **will**: {Yes, it will.} o {No, it won\'t.}' },
+    { t: 'answer', q: 'Responde sí o no con una respuesta corta (no basta con Yes o No).', en: 'Will it rain tomorrow?', pat: ['it will', "it won't"], a: ['Yes, it will.', "No, it won't."], why: 'Respuesta corta con **will**: {Yes, it will.} o {No, it won\'t.}' },
     { t: 'dictation', en: "I won't forget. I promise.", es: 'No me voy a olvidar. Te lo prometo.' },
   ],
 
@@ -186,7 +186,7 @@ export default {
     { t: 'write', es: 'Mañana me junto con Ana.', en: "I'm meeting Ana tomorrow.", alt: ["Tomorrow I'm meeting Ana.", "Tomorrow, I'm meeting Ana."] },
     { t: 'write', es: '¿Qué vas a hacer esta noche?', en: 'What are you doing tonight?', alt: ['What are you going to do tonight?'] },
     { t: 'write', es: 'Vuelvo el domingo.', en: "I'm coming back on Sunday.", alt: ["I'm going to come back on Sunday."] },
-    { t: 'answer', en: 'What are you doing this weekend?', pat: ["I'm", 'going to'], a: ["I'm visiting my grandmother."], why: 'Cuenta un plan con el presente continuo: {I\'m} + verbo con -ing.' },
+    { t: 'answer', q: 'Di un plan, con una oración completa.', en: 'What are you doing this weekend?', pat: ["I'm", 'going to'], a: ["I'm visiting my grandmother."], why: 'Cuenta un plan con el presente continuo: {I\'m} + verbo con -ing.' },
     { t: 'dictation', en: "I'm meeting Ana at the station tomorrow.", es: 'Mañana me junto con Ana en la estación.' },
   ],
 };

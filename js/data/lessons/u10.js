@@ -54,8 +54,8 @@ export default {
       why: 'La fiesta aburre (**boring**), y con **it** va **was**.' },
     { t: 'write', es: 'Ayer tenía hambre.', en: 'I was hungry yesterday.', alt: ['Yesterday I was hungry.'] },
     { t: 'write', es: 'No estábamos aburridos.', en: "We weren't bored." },
-    { t: 'answer', en: 'Where were you yesterday?', pat: ['I was'], a: ['I was at home.'], why: 'Responde con {I was} + el lugar: {I was at work.}' },
-    { t: 'answer', en: 'How was your weekend?', pat: ['it was'], a: ['It was good.'], why: 'Tu fin de semana es **it**: {It was great.} · {It was boring.}' },
+    { t: 'answer', q: 'Di un lugar, en el mismo tiempo verbal que la pregunta.', en: 'Where were you yesterday?', pat: ['I was'], a: ['I was at home.'], why: 'Responde con {I was} + el lugar: {I was at work.}' },
+    { t: 'answer', q: 'Di cómo estuvo, con una oración completa.', en: 'How was your weekend?', pat: ['it was'], a: ['It was good.'], why: 'Tu fin de semana es **it**: {It was great.} · {It was boring.}' },
     { t: 'dictation', en: "I wasn't at school yesterday.", es: 'Ayer no fui al colegio.' },
   ],
 
@@ -117,8 +117,8 @@ export default {
     { t: 'write', es: 'Nací en Chile.', en: 'I was born in Chile.' },
     { t: 'write', es: '¿Estabas cansado?', en: 'Were you tired?' },
     { t: 'write', es: 'Mi abuelo era profesor.', en: 'My grandfather was a teacher.' },
-    { t: 'answer', en: 'Where were you born?', pat: ['I was born'], a: ['I was born in Santiago.'], why: 'Responde con {I was born in} + la ciudad o el país.' },
-    { t: 'answer', en: 'Were you tired yesterday?', a: ['Yes, I was.', "No, I wasn't."], why: "Respuesta corta: {Yes, I was.} o {No, I wasn't.}" },
+    { t: 'answer', q: 'Di una ciudad o país, con una oración completa.', en: 'Where were you born?', pat: ['I was born'], a: ['I was born in Santiago.'], why: 'Responde con {I was born in} + la ciudad o el país.' },
+    { t: 'answer', q: 'Responde sí o no con una respuesta corta (no basta con Yes o No).', en: 'Were you tired yesterday?', a: ['Yes, I was.', "No, I wasn't."], why: "Respuesta corta: {Yes, I was.} o {No, I wasn't.}" },
     { t: 'dictation', en: 'Where was your mother born?', es: '¿Dónde nació tu mamá?' },
   ],
 
@@ -175,8 +175,8 @@ export default {
     { t: 'write', es: 'Había muchos árboles.', en: 'There were a lot of trees.', alt: ['There were many trees.'] },
     { t: 'write', es: 'Estuve enfermo la semana pasada.', en: 'I was sick last week.', alt: ['Last week I was sick.'] },
     { t: 'write', es: 'Estuvimos en Londres hace un año.', en: 'We were in London a year ago.', alt: ['We were in London one year ago.', 'A year ago we were in London.', 'One year ago we were in London.'] },
-    { t: 'answer', en: 'Where were you last night?', pat: ['I was'], a: ['I was at home.'], why: 'Responde con {I was} + el lugar.' },
-    { t: 'answer', en: 'Was there a river in your town?', a: ['Yes, there was.', "No, there wasn't."], why: "Respuesta corta: {Yes, there was.} o {No, there wasn't.}" },
+    { t: 'answer', q: 'Di un lugar, en el mismo tiempo verbal que la pregunta.', en: 'Where were you last night?', pat: ['I was'], a: ['I was at home.'], why: 'Responde con {I was} + el lugar.' },
+    { t: 'answer', q: 'Responde sí o no con una respuesta corta (no basta con Yes o No).', en: 'Was there a river in your town?', a: ['Yes, there was.', "No, there wasn't."], why: "Respuesta corta: {Yes, there was.} o {No, there wasn't.}" },
     { t: 'dictation', en: 'There were two trees in front of the building.', es: 'Había dos árboles delante del edificio.' },
   ],
 };

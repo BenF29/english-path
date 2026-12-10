@@ -52,8 +52,8 @@ export default {
       why: "Camila dice {I can't drive.} Se pregunta con **can**: {No, she can't.}" },
     { t: 'write', es: 'No sé cantar.', en: "I can't sing." },
     { t: 'write', es: '¿Puedes ver el auto?', en: 'Can you see the car?' },
-    { t: 'answer', en: 'Can you swim?', a: ['Yes, I can.', "No, I can't."], why: "Respuesta corta: {Yes, I can.} o {No, I can't.}" },
-    { t: 'answer', en: 'What can you cook?', pat: ['I can cook'], a: ['I can cook eggs.'], why: 'Responde con {I can cook} + la comida.' },
+    { t: 'answer', q: 'Responde sí o no con una respuesta corta (no basta con Yes o No).', en: 'Can you swim?', a: ['Yes, I can.', "No, I can't."], why: "Respuesta corta: {Yes, I can.} o {No, I can't.}" },
+    { t: 'answer', q: 'Di una comida, con una oración completa.', en: 'What can you cook?', pat: ['I can cook'], a: ['I can cook eggs.'], why: 'Responde con {I can cook} + la comida.' },
     { t: 'dictation', en: "She can ride a bike, but she can't drive.", es: 'Ella sabe andar en bici, pero no sabe manejar.' },
   ],
 
@@ -111,7 +111,7 @@ export default {
       why: "Daniel dice {there's a box of pens on Mia's table.}" },
     { t: 'write', es: '¿Puedo usar tu teléfono?', en: 'Can I use your phone?', alt: ['Could I use your phone?'] },
     { t: 'write', es: '¿Podrías abrir la puerta, por favor?', en: 'Could you open the door, please?', alt: ['Could you please open the door?'] },
-    { t: 'answer', en: 'Can I borrow your bike?', a: ['Yes, you can.', "Sorry, you can't.", "No, you can't."], why: "Te preguntan con **I**; respondes con **you**: {Yes, you can.}" },
+    { t: 'answer', q: 'Presta la bici o di que no, con una respuesta corta.', en: 'Can I borrow your bike?', a: ['Yes, you can.', "Sorry, you can't.", "No, you can't."], why: "Te preguntan con **I**; respondes con **you**: {Yes, you can.}" },
     { t: 'dictation', en: 'Excuse me, could you help me, please?', es: 'Disculpe, ¿me podría ayudar, por favor?' },
   ],
 
@@ -168,7 +168,7 @@ export default {
     { t: 'write', es: 'Siéntate, por favor.', en: 'Sit down, please.', alt: ['Please sit down.'] },
     { t: 'write', es: 'No mires.', en: "Don't look." },
     { t: 'write', es: 'Vamos a comer.', en: "Let's eat." },
-    { t: 'answer', en: "It's Saturday! What can we do?", pat: ["let's"], a: ["Let's go to the park."], why: "Propón algo con {Let's} + verbo." },
+    { t: 'answer', q: 'Propón una actividad.', en: "It's Saturday! What can we do?", pat: ['let\'s', 'we can'], a: ["Let's go to the park."], why: "Propón algo con {Let's} + verbo." },
     { t: 'dictation', en: "Let's go! Turn right at the station.", es: '¡Vamos! Dobla a la derecha en la estación.' },
   ],
 };

@@ -50,7 +50,7 @@ export default {
     { t: 'write', es: 'Es una manzana.', en: "It's an apple." },
     { t: 'write', es: 'Somos ingenieros.', en: 'We are engineers.' },
     { t: 'write', es: 'Son niños.', en: 'They are children=child:plural.' },
-    { t: 'answer', en: 'Are you an engineer?', a: ['Yes, I am.', "No, I'm not."], why: "Respuesta corta: {Yes, I am.} o {No, I'm not.}" },
+    { t: 'answer', q: 'Responde sí o no con una respuesta corta (no basta con Yes o No).', en: 'Are you an engineer?', a: ['Yes, I am.', "No, I'm not."], why: "Respuesta corta: {Yes, I am.} o {No, I'm not.}" },
     { t: 'dictation', en: 'She is an engineer.', es: 'Ella es ingeniera.' },
   ],
 
@@ -99,7 +99,7 @@ export default {
       why: 'Ana dice {The pens are from Mexico.}' },
     { t: 'write', es: 'Este es un bolígrafo.', en: 'This is a pen.' },
     { t: 'write', es: 'Esos son perros.', en: 'Those are dogs.' },
-    { t: 'answer', en: 'What is that?', pat: ['it is a', 'that is a'], a: ["It's a book."], why: "Responde con {It's a} + la cosa." },
+    { t: 'answer', q: 'Di qué cosa es, con una oración completa.', en: 'What is that?', pat: ['it is a', 'it is an', 'that is a', 'that is an'], a: ["It's a book."], why: "Responde con {It's a} + la cosa." },
     { t: 'dictation', en: 'These are the books.', es: 'Estos son los libros.' },
   ],
 
@@ -142,8 +142,8 @@ export default {
     { t: 'mc', q: '¿Cómo se llama el amigo de Lucía?', opts: ['Diego', 'Tom', 'Sam'], a: 0, why: 'Lucía dice {His name is Diego.}' },
     { t: 'write', es: 'Ella se llama Emma.', en: 'Her name is Emma.' },
     { t: 'write', es: 'Nuestro gato está aquí.', en: 'Our cat is here.' },
-    { t: 'answer', en: "What's your name?", pat: ['my name is'], a: ['My name is Ana.'], why: 'Responde con **My name is** + tu nombre.' },
-    { t: 'answer', en: 'Where is your friend from?', pat: ['is from'], a: ['My friend is from Chile.'], why: 'Di de dónde es: {He is from…} o {She is from…}' },
+    { t: 'answer', q: 'Di tu nombre, con una oración completa.', en: "What's your name?", pat: ['my name is'], a: ['My name is Ana.'], why: 'Responde con **My name is** + tu nombre.' },
+    { t: 'answer', q: 'Di de dónde es tu amigo o amiga, con una oración completa.', en: 'Where is your friend from?', pat: ['is from'], a: ['My friend is from Chile.'], why: 'Di de dónde es: {He is from…} o {She is from…}' },
     { t: 'dictation', en: 'Their names are Tom and Ana.', es: 'Se llaman Tom y Ana.' },
   ],
 
@@ -187,8 +187,8 @@ export default {
     { t: 'mc', q: '¿Quién es Luis?', opts: ['El hermano de la mamá de Diego', 'El papá de Diego', 'El hermano de Diego'], a: 0, why: "Diego dice {that's my mother's brother}." },
     { t: 'write', es: 'El papá de Ana es médico.', en: "Ana's father is a doctor." },
     { t: 'write', es: 'Esta es mi familia.', en: 'This is my family.' },
-    { t: 'answer', en: "What is your mother's name?", pat: ['name is'], a: ['Her name is Carmen.'], why: 'Responde con {Her name is} + el nombre.' },
-    { t: 'answer', en: 'Is your family from Chile?', a: ['Yes, it is.', "No, it isn't."], why: '**family** es **it**: {Yes, it is.} o {No, it isn\'t.}' },
+    { t: 'answer', q: 'Di el nombre de tu mamá, con una oración completa.', en: "What is your mother's name?", pat: ['name is'], a: ['Her name is Carmen.'], why: 'Responde con {Her name is} + el nombre.' },
+    { t: 'answer', q: 'Responde sí o no con una respuesta corta (no basta con Yes o No).', en: 'Is your family from Chile?', a: ['Yes, it is.', "No, it isn't."], why: '**family** es **it**: {Yes, it is.} o {No, it isn\'t.}' },
     { t: 'dictation', en: "Sam's sister is a student.", es: 'La hermana de Sam es estudiante.' },
   ],
 };

@@ -56,7 +56,7 @@ export default {
       why: "Tom dice {I'm waiting for the bus.}" },
     { t: 'write', es: 'Estoy trabajando ahora.', en: "I'm working now." },
     { t: 'write', es: 'Hoy hace calor.', en: "It's hot today.", alt: ["Today it's hot."] },
-    { t: 'answer', en: 'What are you doing now?', pat: ['I am'], a: ["I'm studying English."], why: "**I'm** + verbo con **-ing**: {I'm studying}, {I'm working}…" },
+    { t: 'answer', q: 'Di una actividad, en el mismo tiempo verbal que la pregunta.', en: 'What are you doing now?', pat: ['I am'], a: ["I'm studying English."], why: "**I'm** + verbo con **-ing**: {I'm studying}, {I'm working}…" },
     { t: 'dictation', en: "It's raining and it's cold.", es: 'Está lloviendo y hace frío.' },
   ],
 
@@ -112,8 +112,8 @@ export default {
       why: "Diego dice {I'm wearing a blue shirt and black shoes.}" },
     { t: 'write', es: 'No está lloviendo.', en: "It isn't raining." },
     { t: 'write', es: '¿Estás trabajando?', en: 'Are you working?' },
-    { t: 'answer', en: 'What are you wearing today?', pat: ['I am wearing'], a: ["I'm wearing a white shirt."], why: "**I'm wearing** + la ropa, con el color antes: {a blue shirt}." },
-    { t: 'answer', en: 'Are you working now?', a: ['Yes, I am.', "No, I'm not."], why: "Respuesta corta: {Yes, I am.} o {No, I'm not.}" },
+    { t: 'answer', q: 'Describe tu ropa, con una oración completa.', en: 'What are you wearing today?', pat: ['I am wearing'], a: ["I'm wearing a white shirt."], why: "**I'm wearing** + la ropa, con el color antes: {a blue shirt}." },
+    { t: 'answer', q: 'Responde sí o no con una respuesta corta (no basta con Yes o No).', en: 'Are you working now?', a: ['Yes, I am.', "No, I'm not."], why: "Respuesta corta: {Yes, I am.} o {No, I'm not.}" },
     { t: 'dictation', en: "She isn't wearing a dress.", es: 'Ella no lleva vestido.' },
   ],
 
@@ -168,7 +168,7 @@ export default {
       why: 'Lucía dice {I walk to work every day.}' },
     { t: 'write', es: 'Normalmente camino al trabajo.', en: 'I usually walk to work.' },
     { t: 'write', es: 'Hoy me voy en micro.', en: "Today I'm taking the bus.", alt: ["I'm taking the bus today.", "Today I'm going by bus.", "I'm going by bus today."] },
-    { t: 'answer', en: 'How do you go to work or school?', pat: ['by'], a: ['I go by bus.', 'I walk.', 'I walk to school.'], why: '**by** + transporte ({by bus}, {by car}) o, si vas a pie, {I walk}.' },
+    { t: 'answer', q: 'Di un medio de transporte, con una oración completa.', en: 'How do you go to work or school?', pat: ['by', 'I walk'], a: ['I go by bus.', 'I walk.', 'I walk to school.'], why: '**by** + transporte ({by bus}, {by car}) o, si vas a pie, {I walk}.' },
     { t: 'dictation', en: "Today she's taking the train.", es: 'Hoy ella se va en tren.' },
   ],
 };
