@@ -111,7 +111,7 @@ function checkClip(ctx, c) {
   if (!/^v-[a-z0-9-]+$/.test(c.id)) ctx.err(c.id, 'el id de un video es «v-» + minúsculas, números y guiones');
   if (!/^[\w-]{11}$/.test(c.yt || '')) ctx.err(c.id, `yt no es un id de video de YouTube: ${c.yt}`);
   if (!(c.from >= 0 && c.from < c.to)) ctx.err(c.id, 'from y to deben ser segundos, con from < to');
-  if (!['A1', 'A2'].includes(c.level)) ctx.err(c.id, `level debe ser A1 o A2: ${c.level}`);
+  if (!['A1', 'A2', 'B1'].includes(c.level)) ctx.err(c.id, `level debe ser A1, A2 o B1: ${c.level}`);
   if (!c.title || !c.es || !c.topic) ctx.err(c.id, 'faltan title, es o topic');
   if (ctx.index[c.after] === undefined) ctx.err(c.id, `after desconocido: ${c.after}`);
   const sents = c.paras.flat();

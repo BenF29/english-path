@@ -1,4 +1,4 @@
-// Videos: tests de comprensión auditiva (A1 y A2) publicados en YouTube. Se escucha, se responde y recién después se ve el guión.
+// Videos: tramos cortos de videos de YouTube con voces reales (A1 a B1). Se escucha, se responde y recién después se ve el guión.
 
 import CLIPS from './data/clips/index.js';
 import { LESSONS, LESSON_INDEX } from './data/curriculum.js';
@@ -16,7 +16,7 @@ const ytApi = () => api ||= new Promise((res, rej) => {
   document.head.append(s);
 });
 
-const LEVELS = ['A1', 'A2'];
+const LEVELS = ['A1', 'A2', 'B1'];
 // por nivel y, dentro de cada nivel, en el orden del camino
 const sorted = () => LEVELS.flatMap(lv => CLIPS.filter(c => c.level === lv).sort((a, b) => LESSON_INDEX[a.after] - LESSON_INDEX[b.after]));
 
@@ -24,7 +24,7 @@ export function renderClipList(root) {
   const list = sorted();
   root.innerHTML = `<section class="page">
     <h1>${t('nav.videos')}</h1>
-    <p class="lead">Tests de comprensión auditiva publicados en YouTube por Test-English. Escucha el video, responde y recién después mira el guión. El porcentaje indica cuántas palabras ya conoces.</p>
+    <p class="lead">Tramos cortos de videos de YouTube con voces reales. Escucha el video, responde y recién después mira el guión. El porcentaje indica cuántas palabras ya conoces.</p>
     ${LEVELS.map(lv => `<h2 class="lvl">Nivel ${lv}</h2>
     <div class="rgrid">${list.filter(c => c.level === lv).map(card).join('')}</div>`).join('')}
   </section>`;
