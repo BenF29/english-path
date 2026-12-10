@@ -98,3 +98,13 @@ test('detecta lecturas mal ubicadas o con preguntas desconocidas, y avisa si son
   assert.ok(has(r, /r02.*desconocido: essay/), r.errors.join('\n'));
   assert.ok(r.warns.some(w => /r03.*% de palabras conocidas/.test(w)), r.warns.join('\n'));
 });
+
+test('cada pregunta abierta dice qué responder y el corrector acepta sus respuestas modelo', async () => {
+  const { checkFree, checkAnswer } = await import('../js/dict.js');
+  const bad = [];
+  for (const [id, steps] of Object.entries(STEPS)) for (const s of steps) if (s.t === 'answer') {
+    if (!s.q) bad.push(`${id}: sin q («${s.en}»)`);
+    if (s.pat) for (const a of s.a) if (!checkAnswer(a, s.a) && !checkFree(a, s.pat, s.en).ok) bad.push(`${id}: rechaza «${a}»`);
+  }
+  assert.deepEqual(bad, []);
+});

@@ -101,8 +101,13 @@ La mitad de los `build` se piden escritos (las fichas quedan como ayuda a cambio
 // Encontrar el error: bad = la palabra que está mal (tal como aparece en en); fix = la oración corregida
 { t: 'error', en: 'She are a doctor.', bad: 'are', fix: 'She is a doctor.', es: 'Ella es médica.', why: '…' }
 
-// Responder en inglés: vale una respuesta modelo (a) o cualquiera que contenga pat y algo más
-{ t: 'answer', en: 'Where are you from?', pat: ['I am from'], a: ["I'm from Chile."], why: '…' }
+// Responder en inglés: vale una respuesta modelo (a) o cualquiera que contenga pat y algo más,
+// siempre que el sí/no no contradiga el resto (Yes + negativo, No + lo mismo que la pregunta).
+// q (obligatorio) dice QUÉ tipo de respuesta se espera, sin traducir la pregunta ni regalar la
+// estructura: «Di tu país o ciudad, con una oración completa.». En preguntas abiertas, pat lista
+// todas las estructuras que calzan, para no rechazar respuestas válidas. Los tests comprueban que
+// cada respuesta modelo pasa el corrector.
+{ t: 'answer', q: 'Di tu país o ciudad, con una oración completa.', en: 'Where are you from?', pat: ['I am from'], a: ["I'm from Chile."], why: '…' }
 ```
 
 El corrector de las respuestas escritas ignora mayúsculas, puntuación y espacios, y acepta la contracción y la forma completa (`I'm` = `I am`, `isn't` = `is not`), salvo en un `transform` con `exact`.

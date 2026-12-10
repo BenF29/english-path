@@ -7,7 +7,7 @@
 
 import { LESSONS, LESSON_INDEX, UNITS } from './data/curriculum.js';
 import { STEPS } from './data/lessons/index.js';
-import { ENTRIES, lookup, tokenize, sayWord, voiceOf, checkAnswer, containsPattern, answerDiff } from './dict.js';
+import { ENTRIES, lookup, tokenize, sayWord, voiceOf, checkAnswer, checkFree, answerDiff } from './dict.js';
 import * as S from './state.js';
 import READINGS from './data/readings.js';
 import { speak, stopSpeaking } from './tts.js';
@@ -143,8 +143,8 @@ function fromAuthored(s) {
       return { kind: 'pick', text: s.en, bad: s.bad, fix: s.fix, es: s.es, why: rich(s.why), after: spoken(s.fix) };
     // Responder una pregunta en inglés: vale una de las respuestas modelo (a) o cualquiera que contenga pat
     case 'answer':
-      return { kind: 'write', prompt: `<div class="qlabel">${t('q.answer')}</div><div class="qjp">${en(s.en, { cls: 'mid' })} ${audioBtn(s.en)}</div>`,
-        say: spoken(s.en), pat: s.pat, targets: s.a, text: s.a[0], why: rich(s.why) };
+      return { kind: 'write', prompt: `<div class="qlabel">${t('q.answer')}</div>${s.q ? `<div class="qes small">${rich(s.q)}</div>` : ''}<div class="qjp">${en(s.en, { cls: 'mid' })} ${audioBtn(s.en)}</div>`,
+        say: spoken(s.en), open: true, pat: s.pat, ask: s.en, targets: s.a, text: s.a[0], why: rich(s.why) };
   }
   return null;
 }
@@ -394,7 +394,7 @@ export function play(root, { mode, lesson, unit, ids, onExit, fresh }) {
     if (it.srs && first) S.gradeWord(it.srs, ok);
     foot.className = 'pfoot ' + (ok ? 'ok' : 'bad');
     fb.innerHTML = `<div class="fb-t">${icon(ok ? 'check' : 'x')}${t(ok ? 'p.ok' : 'p.bad')}</div>
-      ${!ok && correctHtml ? `<div class="fb-a">${t('p.answerWas')} ${correctHtml}</div>` : ''}
+      ${!ok && correctHtml ? `<div class="fb-a">${t(it.open ? 'p.answerCould' : 'p.answerWas')} ${correctHtml}</div>` : ''}
       ${note ? `<div class="fb-n">${note}</div>` : ''}
       ${it.why ? `<div class="fb-w">${it.why}</div>` : ''}`;
     setBtn('next', 'p.next'); btn.disabled = false; btn.classList.remove('hide');
@@ -641,9 +641,12 @@ const RENDER = {
     return {
       check() {
         if (inner) return inner.check();
-        const ok = !!checkAnswer(inp.value, it.targets, { exact: it.exact }) || (!!it.pat && containsPattern(inp.value, it.pat));
+        const model = !!checkAnswer(inp.value, it.targets, { exact: it.exact });
+        const free = !model && it.pat ? checkFree(inp.value, it.pat, it.ask) : null;
+        const ok = model || !!free?.ok;
         inp.disabled = true; inp.classList.add(ok ? 'good' : 'badl');
-        return { ok, correct: en(it.text), note: ok ? '' : diffHtml(answerDiff(inp.value, it.targets)) };
+        return { ok, correct: en(it.text),
+          note: ok ? (free ? `${t('p.alsoOk')} ${en(it.text)}` : '') : free?.note ? esc(free.note) : diffHtml(answerDiff(inp.value, it.targets)) };
       },
     };
   },

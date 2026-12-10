@@ -1,7 +1,7 @@
 // Tokenizador, búsqueda en el diccionario y corrector de respuestas escritas (node --test).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tokenize, lookup, plain, checkAnswer, answerDiff, tokEntries, voiceOf, containsPattern, autoVoice, readingVoice, audioKey } from '../js/dict.js';
+import { tokenize, lookup, plain, checkAnswer, answerDiff, tokEntries, voiceOf, containsPattern, checkFree, autoVoice, readingVoice, audioKey } from '../js/dict.js';
 
 const words = text => tokenize(text).filter(t => !t.punct).map(t => t.surface);
 
@@ -87,6 +87,16 @@ test('containsPattern pide la estructura y algo propio además', () => {
   assert.ok(containsPattern('Yes I am a doctor', ['No, I am not', 'Yes, I am']));
   assert.ok(!containsPattern('I am from', 'I am from'));
   assert.ok(!containsPattern('She is from Chile', 'I am from'));
+});
+
+test('checkFree: el sí o el no debe calzar con el resto', () => {
+  const rain = ['it will', "it won't"], q = 'Will it rain tomorrow?';
+  assert.ok(checkFree('Yes, it will.', rain, q).ok && checkFree("No, it won't.", rain, q).ok);
+  assert.ok(!checkFree("Yes, it won't.", rain, q).ok && !checkFree('No, it will.', rain, q).ok);
+  assert.ok(checkFree("No, it's in July.", ['it is in'], 'Is your birthday in May?').ok);
+  assert.ok(!checkFree("No, it's in May.", ['it is in'], 'Is your birthday in May?').ok);
+  assert.ok(checkFree('I like playing basketball.', ['I like'], 'What do you like doing on the weekend?').ok);
+  assert.ok(checkFree("Yes, I don't like it.", ['I like', "I don't like"], "I don't like soccer. And you?").ok);   // pregunta negativa: no se revisa
 });
 
 test('el hueco pegado a la puntuación sigue siendo hueco', () => {

@@ -166,6 +166,22 @@ export function containsPattern(input, pats) {
   return [].concat(pats).some(p => { const w = normWords(plain(p)); return v.trim().split(' ').length > w.length && v.includes(` ${w.join(' ')} `); });
 }
 
+// Respuesta libre (paso 'answer'): contiene pat y el sí/no no contradice el resto.
+// No exige palabras del diccionario: el vocabulario del alumno es más amplio que el del camino.
+const NEGW = w => w === 'not' || w === 'never';
+const AUX = new Set(['am', 'is', 'are', 'was', 'were', 'do', 'does', 'did', 'can', 'will', 'would', 'have', 'has', 'should']);
+export function checkFree(input, pats, question = '') {
+  if (!containsPattern(input, pats)) return { ok: false };
+  const q = normWords(plain(question));
+  if (q.some(NEGW)) return { ok: true };   // pregunta negativa: el sí/no es ambiguo
+  const [first, ...rest] = normWords(input), neg = rest.some(NEGW);
+  if (['yes', 'yeah', 'sure'].includes(first) && neg) return { ok: false, note: 'Empiezas diciendo que sí (Yes), pero lo que sigue está en negativo.' };
+  const tail = ` ${q.slice(-2).join(' ')} `;
+  if (first === 'no' && !neg && ((rest.length <= 3 && AUX.has(rest.at(-1))) || ` ${rest.join(' ')} `.includes(tail)))
+    return { ok: false, note: 'Empiezas diciendo que no (No), pero lo que sigue está en afirmativo.' };
+  return { ok: true };
+}
+
 const levWords = (a, b) => {
   // la fila y la columna 0 valen i + j; el resto se sobrescribe abajo
   const m = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => i + j));

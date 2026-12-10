@@ -111,6 +111,8 @@ export const UI = {
   'p.ok': { es: 'Correcto', en: 'Yes!' },
   'p.bad': { es: 'No exactamente', en: 'Not this time' },
   'p.answerWas': { es: 'Respuesta correcta:', en: 'The answer is:' },
+  'p.answerCould': { es: 'Una respuesta posible:', en: 'You can say:' },
+  'p.alsoOk': { es: 'Tu respuesta vale. Otra posible:', en: 'Good! You can also say:' },
   'p.partDone': { es: 'Tramo terminado', en: 'Good job!' },
   'p.partOf': { es: '{p} de {n}', en: '{p} of {n}' },
   'p.partHint': { es: 'Puedes seguir ahora o salir: retomarás aquí mismo.', en: 'Continue now, or stop and come back later.' },
