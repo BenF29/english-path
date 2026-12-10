@@ -142,33 +142,32 @@ Reglas para que las preguntas midan gramática y no se resuelvan descartando:
 
 ## Videos (`js/data/clips/`)
 
-Tests de comprensión auditiva A1 y A2 que el canal **Test-English** publica en YouTube. Cada video es un clip: se reproduce con el reproductor incrustado (sin subtítulos), se responden sus preguntas y después se muestra el guión clicable con traducción. Un archivo por tanda (`a1-1.js`, `a2-1.js`…), reunidos en `clips/index.js`.
+Tramos cortos (40–75 s) de videos de YouTube con **voces humanas reales** (nada de TTS ni IA): profesores que hablan para principiantes, videos animados con narrador, podcasts y conversaciones. Cada clip se reproduce con el reproductor incrustado (sin subtítulos), se responden sus preguntas y después se muestra el guión clicable con traducción. Un archivo por tanda (por canal o grupo de canales), reunidos en `clips/index.js`.
 
 ```js
-{ id: 'v-kathys-job', yt: '74YodDumGWc', from: 1.5, to: 121.5, level: 'A1', after: 'u4l3', topic: 'trabajo',
-  title: "Kathy's job", es: 'El trabajo de Kathy',
+{ id: 'v-jeans-family', yt: 'mDfLEVBfHK0', from: 177.5, to: 242.7, level: 'A1', after: 'u4l6', topic: 'familia',
+  title: "Jean's family", es: 'La familia de Jean',
   paras: [[
-    ["I work at a hospital. I'm not a doctor or a nurse.", 'Trabajo en un hospital. No soy médica ni enfermera.', 'Kathy'],   // tercer elemento: quién habla
+    ['I am 31 years old.', 'Yo tengo 31 años.', 'Jean'],   // tercer elemento: quién habla
   ]],
-  questions: [{ t: 'mc', qen: "What is Katherine's job?", q: '¿En qué trabaja Katherine?', optsEn: true,
-    opts: ['computer technician', 'nurse', 'receptionist'], a: 0, ev: [0, 1], why: '…' }],
+  questions: [{ t: 'mc', qen: 'How old is Jean?', q: '¿Cuántos años tiene Jean?', optsEn: true,
+    opts: ['26', '31', '36'], a: 1, ev: 0, why: '{I am 31 years old.} El que tiene 36 es su esposo.' }],
   note: 'opcional: un punto de gramática (admite {inglés} y **negrita**)' }
 ```
 
-- `id`: `v-` + el título en minúsculas con guiones. `yt`: id del video. `from` y `to` (segundos): desde un poco antes de que empiece a hablar hasta un poco después de la última frase, sin la presentación ni el cierre del canal.
-- `level`: `A1` o `A2`, como lo marca el título del video; la lista se agrupa por nivel. `after`: lección del camino que cubre la gramática principal del video (ordena la lista y sugiere cuándo verlo).
-- `questions`: las preguntas que el canal pone en la descripción del video, con sus alternativas, en inglés (`qen`, `optsEn: true`) y su traducción en `q`. Si la pregunta depende de un mapa o dibujo del video, las alternativas son las letras (`['A', 'B', 'C']`). Verdadero o falso → `opts: ['True', 'False']`; completar → el hueco es `＿` en `qen`; elegir dos → alternativas de a pares. Si el video no trae preguntas, se escriben 5 sobre el guión. La respuesta la decide el guión (el canal no la publica en YouTube); `ev` marca las oraciones que la contienen.
-- El guión sale de los **subtítulos automáticos** del video (el guión oficial está en test-english.com, que bloquea las descargas automáticas): se puntúa, se corrigen los errores que el contexto deja claros y se omite lo que quede en duda. Una oración por cada idea, agrupadas en párrafos.
+- `id`: `v-` + el título en minúsculas con guiones. `yt`: id del video. `from` y `to` (segundos, con decimales): desde un poco antes de la primera palabra hasta justo después de la última, sin la presentación, el cierre ni la publicidad del canal.
+- `level`: `A1`, `A2` o `B1`, según la dificultad real del tramo; la lista se agrupa por nivel. `after`: lección del camino que cubre la gramática principal del tramo (ordena la lista y sugiere cuándo verlo).
+- `questions`: 3–5 preguntas `mc` en inglés (`qen`, `optsEn: true`) con su traducción en `q`. **Tienen que obligar a escuchar**: datos concretos (horas, edades, nombres, lugares, cantidades, motivos), no lo que se deduce por sentido común. Las alternativas incorrectas son, idealmente, otros datos del mismo audio. Si el video muestra un dato escrito en pantalla, no se pregunta por ese dato. `ev` marca las oraciones que contienen la respuesta (índices desde 0, contados a lo largo de todos los párrafos).
+- El guión es fiel al audio: subtítulos en inglés hechos a mano si el video los tiene, si no, faster-whisper. Se puntúa, se corrige lo que el contexto deja claro y se omite lo que quede en duda. Una fila por idea, agrupadas en párrafos.
 - A diferencia de las lecturas, el audio es real y no se exige cobertura: cada palabra debe estar en el diccionario, y las que el camino no enseña van en el `WORDS` de su tanda (mismo formato que `vocab.js`; `js/data/vocab_extra.js` las reúne). Las formas irregulares se anotan como siempre (`went=go`).
-- `tools/check-clips.mjs` revisa que los videos sigan en YouTube, se puedan incrustar y tengan una sola pista de audio.
+- Se descartan los videos con subtítulos completos quemados en la imagen. Algún texto ocasional (un título, una palabra clave) está bien.
+- `tools/check-clips.mjs` revisa que los videos sigan en YouTube, se puedan incrustar y no tengan otra pista de audio aparte de la original. Los doblajes automáticos de YouTube no cuentan: el reproductor incrustado no los usa (probado con el navegador en español, sin sesión).
 
-Para trabajar un video se bajan, a una carpeta que git no sigue, sus subtítulos y su descripción (y el video solo si hace falta ver un mapa o dibujo):
+Para trabajar un video se baja su audio a una carpeta que git no sigue. El yt-dlp del sistema no puede con los videos marcados «para niños», así que conviene usar el más reciente:
 
 ```sh
-yt-dlp --skip-download --write-auto-subs --sub-langs en --sub-format json3 --write-info-json -o "%(id)s" -- "https://www.youtube.com/watch?v=ID"
-yt-dlp -f "b[height<=360]" -o "%(id)s.%(ext)s" -- ID && ffmpeg -ss 30 -i ID.mp4 -frames:v 1 cuadro.png
+uvx --from "yt-dlp[default]@latest" yt-dlp -f ba -x --audio-format wav --postprocessor-args "-ar 16000 -ac 1" -o "%(id)s.%(ext)s" -- ID
+uvx --from "yt-dlp[default]@latest" yt-dlp --skip-download --write-subs --sub-langs "en.*" --sub-format json3 -o "%(id)s" -- ID   # subtítulos hechos a mano, si hay
 ```
 
-Cada evento de los subtítulos trae `tStartMs`, `dDurationMs` y el texto. Pedir muchos videos seguidos a YouTube activa su control anti-bots por unas horas: conviene espaciar las descargas.
-
-Si YouTube no entrega los subtítulos (error 429), se puede transcribir el audio con faster-whisper (modelo `medium`, con puntuación y buena precisión en estos audios); la altura de la voz de cada segmento ayuda a separar a un hablante de otro. Así se hizo `v-what-are-they-wearing`.
+No se usa `--download-sections` para sacar tiempos: corre los timestamps varios segundos. Se baja el audio entero y se recorta con `ffmpeg -ss`. Para transcribir se usa faster-whisper (`small` para recorrer el video, `medium` con `word_timestamps=True` para fijar `from` y `to`), con el audio decodificado por ffmpeg. Para revisar el texto en pantalla se arma una grilla de cuadros: `ffmpeg -ss FROM -t DUR -i video.webm -vf "fps=1/4,scale=200:-1,tile=6x3" -frames:v 1 cuadros.png`. Pedir muchos videos seguidos a YouTube activa su control anti-bots por unas horas: conviene espaciar las descargas.

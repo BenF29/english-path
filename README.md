@@ -11,7 +11,7 @@ Aplicación web interactiva para aprender inglés desde el español. Usa el mism
   - Cada lección usa solo palabras ya enseñadas más las nuevas (i+1).
   - **⏩ Ya lo sé**: una prueba corta por unidad para saltar lo que ya sabes.
 - **Lecturas graduadas** con preguntas de comprensión y modo **🎧 Escuchar primero**.
-- **Videos**: tests de comprensión auditiva A1 y A2 de Test-English en YouTube. Suena el video sin subtítulos, respondes sus preguntas y después ves el guión clicable con traducción y las partes clave resaltadas.
+- **Videos**: tramos cortos (A1 a B1) de videos de YouTube con voces reales: profesores, videos animados y podcasts. Suena el video sin subtítulos, respondes sus preguntas y después ves el guión clicable con traducción y las partes clave resaltadas.
 - **Diccionario clicable**: toca cualquier palabra en inglés para ver su significado; las contracciones muestran sus dos palabras.
 - **Repaso espaciado** (sistema Leitner: 1, 3, 7, 16, 35… días) de vocabulario y gramática.
 - **Interfaz que pasa a inglés** a medida que aprendes sus palabras.
